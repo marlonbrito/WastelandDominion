@@ -61,7 +61,7 @@ namespace WastelandDominion.EditorTools
         {
             PlayerSettings.companyName = "Wasteland Dominion";
             PlayerSettings.productName = "Wasteland Dominion";
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "0.2.0";
             PlayerSettings.defaultScreenWidth = 1920;
             PlayerSettings.defaultScreenHeight = 1080;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;

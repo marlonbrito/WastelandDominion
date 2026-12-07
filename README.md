@@ -1,14 +1,15 @@
 # WASTELAND DOMINION
-### The Last Resource War — Protótipo 0.1
+### The Last Resource War — Protótipo 0.2
 
 RTS pós-apocalíptico 3D para Windows, feito em Unity 6.3 LTS (URP). Duas facções originais,
-guerra por petróleo, construção de base, veículos, torres, mapa procedural por seed e IA hostil.
+guerra por petróleo, construção de base, veículos, torres, mapa procedural por seed, IA hostil,
+pathfinding A\* e minimapa interativo.
 
 ![Base do jogador](Docs/screenshots/base.png)
 
 ![Campo de batalha](Docs/screenshots/mapa.png)
 
-> Este repositório contém o **Protótipo 0.1 jogável**. Multiplayer, launcher e instalador
+> Este repositório contém o **Protótipo 0.2 jogável**. Multiplayer, launcher e instalador
 > entram nas próximas fases.
 
 ---
@@ -122,6 +123,19 @@ todas as checagens passam. Logs ficam em `Logs/` (ignorado pelo Git).
 
 Checagens atuais: **23 no editor** (dados, mapa, economia, navegação) e **31 no executável**
 (gameplay, A\* em partida real, minimapa, render).
+
+### Empacotar para distribuição
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Tools\package.ps1
+```
+
+Gera `Builds/WastelandDominion-Prototype-<versão>-win64.zip` mais o `.sha256`, com
+`LEIA-ME.txt` (versão injetada), `LICENCA.txt`, `CREDITOS.md` e screenshots dentro.
+A versão vem de `bundleVersion` em `Assets/_Project/Editor/ProjectSetup.cs` — um lugar só.
+
+O pacote exclui a pasta `*_BurstDebugInformation_DoNotShip` e não inclui `.pdb`.
+Validação recomendada após empacotar: extrair em pasta limpa e rodar `WastelandDominion.exe -smoke`.
 
 O relatório detalhado do build atual está em `BUILD_NOTES.md`.
 

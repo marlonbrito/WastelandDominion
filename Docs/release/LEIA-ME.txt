@@ -1,0 +1,85 @@
+WASTELAND DOMINION
+Protótipo {VERSION} — Windows x64
+========================================
+
+Um RTS pós-apocalíptico 3D: construa a base, extraia petróleo,
+produza veículos e destrua o Quartel-General inimigo.
+
+COMO JOGAR
+----------
+1. Execute WastelandDominion.exe.
+2. Se o Windows SmartScreen avisar, clique em "Mais informações" e
+   depois em "Executar assim mesmo" (o executável não é assinado
+   digitalmente nesta fase).
+3. Clique em uma unidade sua para selecioná-la, clique com o botão
+   direito no chão para mover, e com o botão direito em um inimigo
+   para atacar.
+4. Selecione o QG ou a Oficina de Veículos para abrir a aba PRODUZIR.
+5. A aba CONSTRUIR está sempre disponível no canto inferior direito.
+
+CONTROLES
+---------
+WASD / borda da tela ....... mover câmera
+Roda do mouse .............. zoom
+Botão do meio (arrastar) ... girar / inclinar câmera
+Q / E ...................... rotacionar 45 graus
+Clique esquerdo ............ selecionar
+Arrastar com esquerdo ...... seleção em caixa
+Duplo clique ............... selecionar todas do mesmo tipo na tela
+Shift + clique ............. adicionar à seleção
+Clique no minimapa ......... pular a câmera para aquele ponto
+Botão direito .............. mover / atacar
+A + botão direito .......... atacar em movimento
+Ctrl + 1..9 ................ criar grupo
+1..9 ....................... chamar grupo
+H .......................... centralizar na base
+T / O / V / B / R / P / Y .. torre / petróleo / fábrica / quartel /
+                             refinaria / energia / torre pesada
+R (construindo) ............ girar a estrutura
+Esc ........................ cancelar construção / limpar seleção
+F5 ......................... reiniciar partida
+
+MINIMAPA
+--------
+No canto superior direito. Terreno, obstáculos, depósitos de petróleo,
+unidades e estruturas aparecem em cores diferentes; o retângulo claro
+mostra a área visível na tela. Clique em qualquer ponto para levar a
+câmera até lá.
+
+RECURSOS
+--------
+PETRÓLEO  principal. Plataformas rendem 25 a cada 5 s; cada refinaria
+          adiciona +25% de renda.
+SUCATA    gerada passivamente; usada em veículos pesados e melhorias.
+ENERGIA   estruturas consomem; o QG fornece 40. Estação de Energia +60.
+          Saldo negativo não bloqueia, mas fica vermelho na HUD.
+
+OBJETIVO
+--------
+Destruir o QG inimigo. Se o seu QG cair, a partida termina em derrota.
+
+OPÇÕES DE LINHA DE COMANDO
+--------------------------
+-seed 12345 ................ mapa determinístico por seed
+-mapsize 140 ............... tamanho do mapa (80 a 220)
+-difficulty 0|1|2 .......... Fácil / Normal / Difícil
+-unlimited ................. recursos infinitos
+-nofog ..................... sem neblina de guerra
+-screen-width 1600 -screen-height 900 -screen-fullscreen 0
+............................ janela / resolução
+
+REQUISITOS
+----------
+Windows 10/11 64 bits, GPU compatível com DirectX 11/12,
+4 GB de RAM, ~250 MB de espaço.
+
+CRÉDITOS E LICENÇA
+------------------
+Arte 100% procedural (primitivas e malhas geradas em código).
+Nenhum modelo, som, personagem ou logotipo de KKnD foi utilizado.
+
+Este é um protótipo em desenvolvimento, distribuído gratuitamente e
+sem garantias. Não redistribua nem publique versões modificadas.
+Os termos completos estão em LICENCA.txt, nesta pasta.
+
+Build gerado com Unity 6000.3.30f1 (URP 17.3.0).

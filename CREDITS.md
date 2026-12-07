@@ -1,10 +1,10 @@
 # Créditos e licenças
 
-## Arte do protótipo 0.1
+## Arte do protótipo 0.2
 
-Toda a arte do Protótipo 0.1 é **procedural**: terreno, rochas, ruínas, destroços, veículos,
-estruturas, explosões e HUD são gerados por código em tempo de execução. Não há modelo, textura,
-som ou logotipo de terceiros no build atual.
+Toda a arte do Protótipo 0.2 é **procedural**: terreno, rochas, ruínas, destroços, veículos,
+estruturas, explosões, HUD e minimapa são gerados por código em tempo de execução. Não há
+modelo, textura, som ou logotipo de terceiros no build atual.
 
 Isso é intencional: mantém o repositório leve, garante licença limpa e evita dependência de
 assets externos antes de a jogabilidade estar fechada.

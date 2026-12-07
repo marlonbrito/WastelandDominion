@@ -52,11 +52,36 @@ Formato sugerido: `área: resumo no imperativo`
 ## Tags de entrega
 
 ```powershell
-git tag -a v0.2.0 -m "Fase 0.2 - pathfinding, minimapa, áudio"
+git tag -a v0.2.0 -m "Fase 0.2 - pathfinding A* e minimapa"
 ```
 
 Uma tag por build entregue ao usuário. A mensagem deve dizer o que o build
 contém e o resultado das verificações.
+
+## Publicar um build
+
+O build em si (`Builds/`) não entra no Git: o que se versiona é o código e a tag.
+O binário é publicado como artefato (Release do GitHub, launcher, servidor).
+
+```powershell
+# 1. confirme que a versão em ProjectSetup.cs está correta (bundleVersion)
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Smoke -Shot Builds\smoke.png
+
+# 2. empacote (gera zip + .sha256 em Builds\)
+powershell -ExecutionPolicy Bypass -File Tools\package.ps1
+
+# 3. valide o pacote em uma pasta limpa
+Expand-Archive Builds\WastelandDominion-Prototype-0.2.0-win64.zip -DestinationPath $env:TEMP\wd
+& "$env:TEMP\wd\WastelandDominion.exe" -smoke     # exit 0 = ok
+
+# 4. publique
+git tag -a v0.2.0 -m "Fase 0.2 - pathfinding A* e minimapa (31/31)"
+git push origin main --tags
+```
+
+O `.sha256` acompanha o zip para o jogador conferir o download. O `package.ps1`
+injeta a versão no `LEIA-ME.txt` e embarca `LICENCA.txt` — não edite esses
+arquivos dentro de `Builds/`, eles são regenerados.
 
 ## Desfazer
 

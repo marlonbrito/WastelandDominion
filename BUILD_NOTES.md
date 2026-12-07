@@ -1,14 +1,15 @@
-# WASTELAND DOMINION — Notas de build (Protótipo 0.1)
+# WASTELAND DOMINION — Notas de build (Protótipo 0.2)
 
 Build funcional para Windows x64, gerado a partir deste repositório.
 
 | Item | Valor |
 |---|---|
-| Versão | Protótipo 0.1 |
+| Versão | Protótipo 0.2 |
 | Engine | Unity **6000.3.30f1** (6.3 LTS) |
 | Pipeline | Universal Render Pipeline **17.3.0** |
 | Backend | Mono, build x86_64 |
 | Executável | `Builds/Win64/WastelandDominion.exe` |
+| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (35 MB) |
 | Tamanho da pasta | ~92 MB (165 arquivos) |
 | Gerado em | 2026-12-07 |
 
@@ -25,13 +26,15 @@ WastelandDominion.exe -seed 12345 -mapsize 140 -difficulty 1
 WastelandDominion.exe -unlimited -nofog
 ```
 
-## Checklist do Protótipo 0.1
+## Checklist do Protótipo 0.2
 
 | Requisito | Estado |
 |---|---|
 | Câmera RTS (WASD, borda, zoom, rotação, H) | ✅ |
 | Seleção por clique, caixa, shift, duplo clique, grupos | ✅ |
-| Movimento com formação e desvio de obstáculos | ✅ |
+| **Pathfinding A\* (grid 2 m, 8 direções, suavizado)** | ✅ |
+| **Rota recalculada quando um prédio é construído/destruído** | ✅ |
+| **Minimapa (terreno, unidades, prédios, petróleo, clique para navegar)** | ✅ |
 | Ataque, atacar em movimento e auto-defesa de torres | ✅ |
 | Dois QGs (Remnants e Ascendants) | ✅ |
 | Extração de petróleo (plataformas + refinarias) | ✅ |
@@ -90,14 +93,20 @@ Pré-requisitos: Unity 6000.3.30f1 com licença ativada no Unity Hub.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Smoke
+powershell -ExecutionPolicy Bypass -File Tools\package.ps1
 ```
 
-O script roda, na ordem:
+O `build.ps1` roda, na ordem:
 
 1. `ProjectSetup.Configure` (ambiente URP, player settings, shaders always-included);
-2. `SelfTest.Run` (dados, determinismo de mapa, economia) e aborta se algo falhar;
+2. `SelfTest.Run` (dados, determinismo de mapa, economia, navegação) e aborta se algo falhar;
 3. `BuildWin64.Build` → `Builds/Win64/WastelandDominion.exe`;
 4. `-Smoke`: executa o autoteste dentro do player e falha se alguma checagem reprovar.
+
+O `package.ps1` monta o zip de distribuição: copia o build (sem a pasta
+`*_BurstDebugInformation_DoNotShip`), injeta a versão no `LEIA-ME.txt`, inclui
+`LICENCA.txt`, `CREDITOS.md` e os screenshots, e grava o `.sha256` ao lado do zip.
+A versão sai de `bundleVersion` (`ProjectSetup.cs`) — nenhum número duplicado no repositório.
 
 ## Arquitetura em uma frase
 
@@ -106,7 +115,7 @@ runtime, com definições de unidades/construções em código e materiais URP
 cacheados. Isso mantém o repositório sem dados binários de cena e permite
 reconstruir qualquer mapa a partir de uma seed.
 
-## Limitações conhecidas da 0.2 (em andamento)
+## Limitações conhecidas da 0.2
 
 - Áudio ainda não existe; arte em primitivas procedurais.
 - Pathfinding é por grid 2 m com suavização, não NavMesh: unidades grandes
@@ -114,3 +123,14 @@ reconstruir qualquer mapa a partir de uma seed.
 - Sem salvamento, opções gráficas in-game ou menu principal.
 - IA 1v1 scriptada; dificuldade muda intervalos de produção/ataque.
 - Multiplayer e instalador ficam para as fases seguintes.
+
+## Distribuição
+
+O executável não é assinado digitalmente, então o Windows SmartScreen exibe um aviso
+na primeira execução — esperado nesta fase. A assinatura de código (certificado
+Authenticode) entra junto com o instalador, na fase 0.4.
+
+Licença: o repositório está público mas **sem licença de código aberto**. O arquivo
+`LICENSE.md` reserva os direitos e documenta as três opções de distribuição (proprietária
+com EULA, código aberto com assets proprietários, ou MIT). Antes de publicar o build,
+essa escolha precisa estar fechada — o `package.ps1` já embarca `LICENCA.txt` no zip.

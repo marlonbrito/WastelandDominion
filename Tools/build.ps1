@@ -58,6 +58,29 @@ function Invoke-Unity {
     }
 }
 
+function Get-PrototypeVersion {
+    $setup = Join-Path $Project 'Assets\_Project\Editor\ProjectSetup.cs'
+    if (-not (Test-Path $setup)) { return '0.0.0' }
+
+    $match = Select-String -Path $setup -Pattern 'bundleVersion\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if (-not $match) { return '0.0.0' }
+
+    return $match.Matches[0].Groups[1].Value
+}
+
+# Escreve o LEIA-ME ao lado do executavel a partir do template versionado,
+# para que a pasta Builds\Win64 nunca fique com texto de uma versao antiga.
+function Update-ReleaseReadme {
+    $template = Join-Path $Project 'Docs\release\LEIA-ME.txt'
+    if (-not (Test-Path $template)) { return }
+
+    $version = Get-PrototypeVersion
+    $text = (Get-Content $template -Raw -Encoding UTF8) -replace '\{VERSION\}', $version
+    $target = Join-Path $Project 'Builds\Win64\LEIA-ME.txt'
+    [System.IO.File]::WriteAllText($target, $text, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "LEIA-ME atualizado (v$version) -> $target" -ForegroundColor Gray
+}
+
 if (-not $SkipSetup) {
     Invoke-Unity '02_setup' @(
         '-batchmode', '-quit', '-nographics', '-projectPath', $Project,
@@ -83,6 +106,9 @@ if (-not $SkipBuild) {
     $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
     Write-Host ""
     Write-Host "BUILD OK -> $exe ($size MB)" -ForegroundColor Green
+
+    # Mantem o LEIA-ME da pasta de build igual ao do pacote (Tools\package.ps1).
+    Update-ReleaseReadme
 }
 
 if ($Smoke) {
