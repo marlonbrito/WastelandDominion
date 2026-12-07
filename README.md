@@ -131,11 +131,15 @@ powershell -ExecutionPolicy Bypass -File Tools\package.ps1
 ```
 
 Gera `Builds/WastelandDominion-Prototype-<versão>-win64.zip` mais o `.sha256`, com
-`LEIA-ME.txt` (versão injetada), `LICENCA.txt`, `CREDITOS.md` e screenshots dentro.
-A versão vem de `bundleVersion` em `Assets/_Project/Editor/ProjectSetup.cs` — um lugar só.
+`LEIA-ME.txt` (versão injetada), `LICENCA.txt`, `EULA.txt`, `AVISOS-TERCEIROS.md`,
+`CREDITOS.md` e screenshots dentro. A versão vem de `bundleVersion` em
+`Assets/_Project/Editor/ProjectSetup.cs` — um lugar só.
 
-O pacote exclui a pasta `*_BurstDebugInformation_DoNotShip` e não inclui `.pdb`.
-Validação recomendada após empacotar: extrair em pasta limpa e rodar `WastelandDominion.exe -smoke`.
+O empacotador valida o próprio zip (arquivos obrigatórios presentes, nada de `DoNotShip`,
+`.pdb`, `Library/` ou `.cs`) e falha se algo estiver errado. Ele também grava os caminhos
+internos com `/`, exigência da especificação ZIP que o `.NET Framework` viola por padrão.
+
+O checklist de publicação, com o motivo de cada item, está em `Docs/RELEASE-CHECKLIST.md`.
 
 O relatório detalhado do build atual está em `BUILD_NOTES.md`.
 
@@ -169,3 +173,22 @@ Para remover o link depois: `Remove-Item` na pasta em `C:` (apaga só o atalho).
 - **0.2** — A* / NavMesh ✅, minimapa ✅, áudio, arte CC0, HUD 2.0, balanceamento.
 - **0.3** — menu principal, progressão com sucata, mais mapas/unidades, ScriptableObjects.
 - **0.4** — Netcode for GameObjects + Relay/Lobby, 2v2 / 1v1 / FFA, launcher e instalador.
+
+---
+
+## Licença
+
+Projeto **proprietário** — © 2026 Marlon Brito, todos os direitos reservados. O código fica
+público para leitura e avaliação técnica; isso não concede uso, modificação ou redistribuição.
+
+| Documento | O que rege |
+|---|---|
+| [LICENSE.md](LICENSE.md) | licença do código-fonte e do projeto |
+| [EULA.md](EULA.md) | contrato de uso aceito ao executar o jogo |
+| [CREDITS.md](CREDITS.md) | autoria dos assets |
+| [Docs/THIRD-PARTY-NOTICES.md](Docs/THIRD-PARTY-NOTICES.md) | licenças de Unity, URP, Mono e bibliotecas |
+| [Docs/AI-POLICY.md](Docs/AI-POLICY.md) | uso de IA no desenvolvimento |
+| [Docs/RELEASE-CHECKLIST.md](Docs/RELEASE-CHECKLIST.md) | checklist antes de publicar um build |
+
+Resumo: pode jogar, gravar vídeos e fazer streams. Não pode redistribuir, vender, modificar
+nem usar as marcas do projeto. O jogo não coleta dados pessoais.

@@ -64,10 +64,37 @@ if (-not (Test-Path $readmeTemplate)) { throw "Template do LEIA-ME ausente: $rea
 
 $readme = Get-Content $readmeTemplate -Raw -Encoding UTF8
 $readme = $readme -replace '\{VERSION\}', $Version
-[System.IO.File]::WriteAllText((Join-Path $staging 'LEIA-ME.txt'), $readme, (New-Object System.Text.UTF8Encoding($false)))
 
-Copy-Item (Join-Path $Project 'LICENSE.md') (Join-Path $staging 'LICENCA.txt') -Force
-Copy-Item (Join-Path $Project 'CREDITS.md') (Join-Path $staging 'CREDITOS.md') -Force
+# .txt vai com BOM: o Notepad do Windows so reconhece UTF-8 com seguranca assim.
+# .md fica sem BOM (o git e o GitHub preferem assim).
+$utf8Bom = New-Object System.Text.UTF8Encoding($true)
+[System.IO.File]::WriteAllText((Join-Path $staging 'LEIA-ME.txt'), $readme, $utf8Bom)
+
+# Documentos legais: precisam estar ao lado do executavel, com nome em ASCII
+# para nao depender da pagina de codigo do Windows no Explorer.
+$legal = @(
+    @{ Source = 'LICENSE.md'; Target = 'LICENCA.txt'; Bom = $true },
+    @{ Source = 'EULA.md'; Target = 'EULA.txt'; Bom = $true },
+    @{ Source = 'Docs\THIRD-PARTY-NOTICES.md'; Target = 'AVISOS-TERCEIROS.md'; Bom = $false },
+    @{ Source = 'CREDITS.md'; Target = 'CREDITOS.md'; Bom = $false }
+)
+
+foreach ($item in $legal) {
+    $source = Join-Path $Project $item.Source
+    if (-not (Test-Path $source)) { throw "Documento legal ausente: $source" }
+
+    $target = Join-Path $staging $item.Target
+
+    if ($item.Bom) {
+        $text = Get-Content $source -Raw -Encoding UTF8
+        [System.IO.File]::WriteAllText($target, $text, $utf8Bom)
+    }
+    else {
+        Copy-Item $source $target -Force
+    }
+
+    Write-Host "  $($item.Target)" -ForegroundColor DarkGray
+}
 
 $notes = Join-Path $Project 'BUILD_NOTES.md'
 if (Test-Path $notes) { Copy-Item $notes (Join-Path $staging 'BUILD_NOTES.md') -Force }
@@ -82,9 +109,55 @@ if (Test-Path $shotDir) {
 # ------------------------------------------------------------------- zip
 if (Test-Path $zip) { Remove-Item $zip -Force }
 
-# Compress-Archive so aceita .zip; o conteudo da pasta vira a raiz do arquivo.
+# ZipFile.CreateFromDirectory do .NET Framework grava '\' nos nomes das
+# entradas, o que viola a especificacao (exige '/'). O Explorer do Windows
+# tolera, mas unzip no Linux/macOS cria um arquivo unico com barras no nome.
+# Aqui as entradas sao criadas uma a uma com caminho normalizado.
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+
+function New-DistributionZip {
+    param(
+        [string]$SourceDir,
+        [string]$Destination,
+        [string]$RootName
+    )
+
+    $sourceRoot = (Resolve-Path $SourceDir).Path.TrimEnd('\')
+    $files = Get-ChildItem $sourceRoot -Recurse -File -Force
+
+    $stream = [System.IO.File]::Open($Destination, [System.IO.FileMode]::Create)
+    try {
+        $archive = New-Object System.IO.Compression.ZipArchive(
+            $stream, [System.IO.Compression.ZipArchiveMode]::Create, $true)
+
+        try {
+            foreach ($file in $files) {
+                $relative = $file.FullName.Substring($sourceRoot.Length).TrimStart('\')
+                $entryName = $relative -replace '\\', '/'
+                if ($RootName) { $entryName = "$RootName/$entryName" }
+
+                $entry = $archive.CreateEntry(
+                    $entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+
+                # Timestamp fixo: o mesmo conteudo gera o mesmo zip (build reproduzivel).
+                $entry.LastWriteTime = [DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
+
+                $entryStream = $entry.Open()
+                try {
+                    $source = [System.IO.File]::OpenRead($file.FullName)
+                    try { $source.CopyTo($entryStream) }
+                    finally { $source.Dispose() }
+                }
+                finally { $entryStream.Dispose() }
+            }
+        }
+        finally { $archive.Dispose() }
+    }
+    finally { $stream.Dispose() }
+}
+
+New-DistributionZip -SourceDir $staging -Destination $zip -RootName ''
 
 $zipItem = Get-Item $zip
 $sizeMb = [math]::Round($zipItem.Length / 1MB, 1)
@@ -93,12 +166,51 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 $shaFile = "$zip.sha256"
 [System.IO.File]::WriteAllText($shaFile, "$hash  $($zipItem.Name)`n", (New-Object System.Text.UTF8Encoding($false)))
 
+# ------------------------------------------------------- verificacao final
+# Falha o empacotamento se algo obrigatorio ficou de fora ou sobrou lixo.
+# Assim o Docs\RELEASE-CHECKLIST.md nao depende de inspecao manual do zip.
+$required = @(
+    'WastelandDominion.exe',
+    'UnityPlayer.dll',
+    'WastelandDominion_Data/globalgamemanagers',
+    'MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll',
+    'LEIA-ME.txt',
+    'LICENCA.txt',
+    'EULA.txt',
+    'AVISOS-TERCEIROS.md',
+    'CREDITOS.md'
+)
+
+$forbidden = @('*_DoNotShip*', '*.pdb', 'Library/*', 'Logs/*', 'obj/*', '*.cs')
+
+$archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+try {
+    $names = $archive.Entries | ForEach-Object { $_.FullName }
+
+    foreach ($entry in $required) {
+        if ($names -notcontains $entry) {
+            throw "Pacote incompleto: falta '$entry'"
+        }
+    }
+
+    foreach ($pattern in $forbidden) {
+        $found = $names | Where-Object { $_ -like $pattern }
+        if ($found) { throw "Pacote contem '$($found[0])' (padrao proibido: $pattern)" }
+    }
+
+    $count = $archive.Entries.Count
+}
+finally {
+    $archive.Dispose()
+}
+
 Remove-Item $staging -Recurse -Force
 Remove-Item (Join-Path $Project 'Builds\_package') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host ""
-Write-Host "PACOTE OK -> $zip ($sizeMb MB)" -ForegroundColor Green
+Write-Host "PACOTE OK -> $zip ($sizeMb MB, $count arquivos)" -ForegroundColor Green
 Write-Host "sha256     -> $hash" -ForegroundColor Gray
+Write-Host "conteudo   -> $($required.Count) obrigatorios presentes, 0 proibidos" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Para validar: extraia em uma pasta limpa e rode" -ForegroundColor Gray
 Write-Host "  WastelandDominion.exe -smoke" -ForegroundColor Gray

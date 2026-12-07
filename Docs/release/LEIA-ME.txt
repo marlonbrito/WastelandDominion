@@ -78,8 +78,19 @@ CRÉDITOS E LICENÇA
 Arte 100% procedural (primitivas e malhas geradas em código).
 Nenhum modelo, som, personagem ou logotipo de KKnD foi utilizado.
 
-Este é um protótipo em desenvolvimento, distribuído gratuitamente e
-sem garantias. Não redistribua nem publique versões modificadas.
-Os termos completos estão em LICENCA.txt, nesta pasta.
+Este é um protótipo em desenvolvimento. O uso é regido por dois
+documentos nesta pasta:
+
+  EULA.txt              contrato de uso do jogo (leia antes de jogar)
+  LICENCA.txt           licença do código-fonte do projeto
+  AVISOS-TERCEIROS.md   licenças de Unity, URP, Mono e bibliotecas
+  CREDITOS.md           autoria dos assets
+
+Resumo: você pode jogar, gravar vídeos e fazer streams. Não pode
+redistribuir o jogo, vender, modificar nem usar as marcas do projeto.
+
+O jogo não coleta nem transmite dados pessoais; não há telemetria nem
+conexão de rede obrigatória.
 
 Build gerado com Unity 6000.3.30f1 (URP 17.3.0).
+Componentes da Unity sob Unity Companion License; Mono sob licença MIT.

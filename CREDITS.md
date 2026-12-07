@@ -1,4 +1,4 @@
-# Créditos e licenças
+## Créditos e licenças
 
 ## Arte do protótipo 0.2
 
@@ -29,7 +29,11 @@ conteúdo de *Krush, Kill 'n' Destroy* nem de outras franquias comerciais.
 Regra do projeto: **somente CC0 ou licença permissiva registrada aqui**, com autor e URL no
 momento da inclusão. Itens CC-BY só entram se a atribuição estiver visível no jogo e neste arquivo.
 
+Ao incluir qualquer asset, atualize também [Docs/THIRD-PARTY-NOTICES.md](Docs/THIRD-PARTY-NOTICES.md)
+e rode `Tools\package.ps1` — o empacotador falha se os documentos legais não existirem.
+
 ## Ferramentas
 
-- Unity 6.3 LTS (6000.3.30f1), Universal Render Pipeline.
+- Unity 6.3 LTS (6000.3.30f1), Universal Render Pipeline — Unity Companion License.
 - Ícones/ícones de UI: nenhum importado; o HUD usa tipografia e formas primitivas.
+- Desenvolvimento assistido por IA, com revisão humana — ver [Docs/AI-POLICY.md](Docs/AI-POLICY.md).

@@ -9,8 +9,9 @@ Build funcional para Windows x64, gerado a partir deste repositório.
 | Pipeline | Universal Render Pipeline **17.3.0** |
 | Backend | Mono, build x86_64 |
 | Executável | `Builds/Win64/WastelandDominion.exe` |
-| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (35 MB) |
+| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (35 MB, 172 arquivos) |
 | Tamanho da pasta | ~92 MB (165 arquivos) |
+| Licença | Proprietária — [LICENSE.md](LICENSE.md) + [EULA.md](EULA.md) |
 | Gerado em | 2026-12-07 |
 
 ## Como executar
@@ -104,9 +105,16 @@ O `build.ps1` roda, na ordem:
 4. `-Smoke`: executa o autoteste dentro do player e falha se alguma checagem reprovar.
 
 O `package.ps1` monta o zip de distribuição: copia o build (sem a pasta
-`*_BurstDebugInformation_DoNotShip`), injeta a versão no `LEIA-ME.txt`, inclui
-`LICENCA.txt`, `CREDITOS.md` e os screenshots, e grava o `.sha256` ao lado do zip.
-A versão sai de `bundleVersion` (`ProjectSetup.cs`) — nenhum número duplicado no repositório.
+`*_BurstDebugInformation_DoNotShip`), injeta a versão no `LEIA-ME.txt`, embarca
+`LICENCA.txt`, `EULA.txt`, `AVISOS-TERCEIROS.md`, `CREDITOS.md` e os screenshots, grava o
+`.sha256` e **valida o conteúdo do zip** antes de terminar (falha se faltar arquivo
+obrigatório ou sobrar lixo). A versão sai de `bundleVersion` (`ProjectSetup.cs`) — nenhum
+número duplicado no repositório.
+
+O zip é escrito com caminhos em `/` (exigência da especificação ZIP). O método padrão do
+.NET Framework grava `\`, o que quebra a extração em `unzip`/macOS/Linux — por isso o
+empacotador monta o arquivo entrada por entrada. Timestamps são fixos, então o mesmo build
+gera o mesmo hash.
 
 ## Arquitetura em uma frase
 
@@ -130,7 +138,26 @@ O executável não é assinado digitalmente, então o Windows SmartScreen exibe 
 na primeira execução — esperado nesta fase. A assinatura de código (certificado
 Authenticode) entra junto com o instalador, na fase 0.4.
 
-Licença: o repositório está público mas **sem licença de código aberto**. O arquivo
-`LICENSE.md` reserva os direitos e documenta as três opções de distribuição (proprietária
-com EULA, código aberto com assets proprietários, ou MIT). Antes de publicar o build,
-essa escolha precisa estar fechada — o `package.ps1` já embarca `LICENCA.txt` no zip.
+Licença: o projeto é **proprietário**. O código fica público para leitura e avaliação, mas
+não há concessão de uso, modificação ou redistribuição. Três documentos regem isso e são
+embarcados no pacote:
+
+| Arquivo | Papel |
+|---|---|
+| `LICENSE.md` → `LICENCA.txt` | licença do código-fonte e do projeto |
+| `EULA.md` → `EULA.txt` | contrato de uso aceito pelo jogador |
+| `Docs/THIRD-PARTY-NOTICES.md` → `AVISOS-TERCEIROS.md` | Unity, URP, Mono e bibliotecas |
+
+O `Tools\package.ps1` falha se algum desses arquivos estiver ausente, e valida o conteúdo do
+zip (9 arquivos obrigatórios, 0 proibidos) antes de declarar sucesso. O checklist completo de
+publicação está em `Docs/RELEASE-CHECKLIST.md`.
+
+### Sobre o motor Unity
+
+O build foi gerado com **Unity Personal**. O limite de faturamento/funding dessa licença é
+**US$ 200.000 nos últimos 12 meses**; acima disso é obrigatório passar para Unity Pro.
+O splash "Made with Unity" está **mantido** (`m_ShowUnitySplashScreen: 1`), que é o padrão
+seguro da licença Personal — não desative sem verificar a licença vigente.
+
+O Runtime Fee da Unity **foi cancelado** (set/2024) e não se aplica a projetos Unity 6: não há
+royalty nem cobrança por instalação a pagar.

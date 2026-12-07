@@ -80,8 +80,13 @@ git push origin main --tags
 ```
 
 O `.sha256` acompanha o zip para o jogador conferir o download. O `package.ps1`
-injeta a versão no `LEIA-ME.txt` e embarca `LICENCA.txt` — não edite esses
-arquivos dentro de `Builds/`, eles são regenerados.
+injeta a versão no `LEIA-ME.txt` e embarca `LICENCA.txt`, `EULA.txt`,
+`AVISOS-TERCEIROS.md` e `CREDITOS.md` — não edite esses arquivos dentro de
+`Builds/`, eles são regenerados.
+
+Antes de publicar, siga `Docs/RELEASE-CHECKLIST.md`. Licença e termos estão em
+`LICENSE.md` e `EULA.md`; se a decisão de licenciamento mudar, esses dois arquivos
+são o lugar, e o `package.ps1` propaga para o zip.
 
 ## Desfazer
 
