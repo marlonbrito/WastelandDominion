@@ -1,0 +1,106 @@
+# WASTELAND DOMINION — Notas de build (Protótipo 0.1)
+
+Build funcional para Windows x64, gerado a partir deste repositório.
+
+| Item | Valor |
+|---|---|
+| Versão | Protótipo 0.1 |
+| Engine | Unity **6000.3.30f1** (6.3 LTS) |
+| Pipeline | Universal Render Pipeline **17.3.0** |
+| Backend | Mono, build x86_64 |
+| Executável | `Builds/Win64/WastelandDominion.exe` |
+| Tamanho da pasta | ~92 MB (165 arquivos) |
+| Gerado em | 2026-12-07 |
+
+## Como executar
+
+1. Rode `Builds/Win64/WastelandDominion.exe` (mantenha a pasta `WastelandDominion_Data` ao lado).
+2. SmartScreen pode avisar porque o executável não é assinado: "Mais informações" → "Executar assim mesmo".
+3. O jogo abre direto em uma partida, sem menu.
+
+Parâmetros úteis:
+
+```
+WastelandDominion.exe -seed 12345 -mapsize 140 -difficulty 1
+WastelandDominion.exe -unlimited -nofog
+```
+
+## Checklist do Protótipo 0.1
+
+| Requisito | Estado |
+|---|---|
+| Câmera RTS (WASD, borda, zoom, rotação, H) | ✅ |
+| Seleção por clique, caixa, shift, duplo clique, grupos | ✅ |
+| Movimento com formação e desvio de obstáculos | ✅ |
+| Ataque, atacar em movimento e auto-defesa de torres | ✅ |
+| Dois QGs (Remnants e Ascendants) | ✅ |
+| Extração de petróleo (plataformas + refinarias) | ✅ |
+| Construção com prévia, custo, inclinação e colisão | ✅ |
+| Produção de veículos e fila com reembolso | ✅ |
+| Torres de defesa e torre pesada | ✅ |
+| Terreno procedural por seed + props + poços | ✅ |
+| IA inimiga (economia, expansão, exército, ondas) | ✅ |
+| HUD em português (recursos, seleção, fila, comandos) | ✅ |
+| Tela de vitória/derrota | ✅ |
+| Instalador / launcher / multiplayer | ⏳ fase seguinte |
+
+## Verificações executadas
+
+### 1. Testes de dados e mapa (editor, batchmode)
+
+`WastelandDominion.EditorTools.SelfTest.Run` — 16 checagens:
+
+- 4 unidades por facção, 7 construções por facção;
+- custo e tempo de construção em todas;
+- determinismo do mapa por seed e diferença entre seeds;
+- áreas de spawn planas, 8 poços de petróleo sem sobreposição;
+- economia: recursos iniciais, débito, bloqueio por saldo, reembolso e renda.
+
+### 2. Smoke test do executável final
+
+`WastelandDominion.exe -smoke` — **20 checagens, todas aprovadas**:
+
+- câmera, mapa, HUD, serviços e exército inicial;
+- 254 props e 254 obstáculos registrados;
+- renda de petróleo;
+- movimento de unidade (≈20 m);
+- combate causando dano;
+- fila de produção entregando um tanque;
+- construção de torre validada e cobrada;
+- IA expandindo a base e produzindo unidades;
+- frame renderizado (luma 0,31) **sem shader rosa** (0,0%);
+- vitória ao destruir o QG inimigo;
+- zero exceções em runtime.
+
+Screenshots de evidência: `Builds/screenshot.png` (base do jogador) e
+`Builds/screenshot-overview.png` (campo de batalha).
+
+## Como reconstruir
+
+Pré-requisitos: Unity 6000.3.30f1 com licença ativada no Unity Hub.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Smoke
+```
+
+O script roda, na ordem:
+
+1. `ProjectSetup.Configure` (ambiente URP, player settings, shaders always-included);
+2. `SelfTest.Run` (dados, determinismo de mapa, economia) e aborta se algo falhar;
+3. `BuildWin64.Build` → `Builds/Win64/WastelandDominion.exe`;
+4. `-Smoke`: executa o autoteste dentro do player e falha se alguma checagem reprovar.
+
+## Arquitetura em uma frase
+
+A cena é vazia; `GameBootstrap` cria luz, terreno, bases, serviços e HUD em
+runtime, com definições de unidades/construções em código e materiais URP
+cacheados. Isso mantém o repositório sem dados binários de cena e permite
+reconstruir qualquer mapa a partir de uma seed.
+
+## Limitações conhecidas da 0.1
+
+- Sem pathfinding A*: unidades desviam de obstáculos por steering simples.
+- Sem minimapa, áudio, salvamento ou configurações gráficas in-game.
+- Arte com primitivas procedurais (a integração de assets CC0 é o próximo passo).
+- IA 1v1 scriptada; dificuldade muda intervalos de produção/ataque.
+- Launcher, instalador e multiplayer ficam para as fases 0.3/0.4.

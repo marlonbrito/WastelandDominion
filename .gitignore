@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------- Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# ------------------------------------------------------- IDE / gerados
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.VC.opendb
+
+# ---------------------------------------------------------- distribuição
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.zip
+
+# ------------------------------------------------------------- diversos
+sysinfo.txt
+crashlytics-build.properties
+*.tmp
+*.bak
+*.orig
+*.log

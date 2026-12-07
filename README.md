@@ -1,0 +1,141 @@
+# WASTELAND DOMINION
+### The Last Resource War — Protótipo 0.1
+
+RTS pós-apocalíptico 3D para Windows, feito em Unity 6.3 LTS (URP). Duas facções originais,
+guerra por petróleo, construção de base, veículos, torres, mapa procedural por seed e IA hostil.
+
+> Este repositório contém o **Protótipo 0.1 jogável**. Multiplayer, launcher e instalador
+> entram nas próximas fases.
+
+---
+
+## Como jogar
+
+1. Abra o projeto no Unity **6000.3.30f1** (via Hub ou `Tools\build.ps1`).
+2. Rode `Wasteland Dominion > Configurar Projeto` (apenas na primeira vez).
+3. Abra `Assets/_Project/Scenes/Battlefield.unity` e pressione **Play**.
+4. Ou rode o executável em `Builds/Win64/WastelandDominion.exe`.
+
+> Se o Hub disser que a versão **6000.3.30f1** está ausente, ele está apontando para outra pasta:
+> veja [Ambiente](#ambiente) abaixo.
+
+### Controles
+
+| Entrada | Ação |
+|---|---|
+| WASD / borda da tela | Mover câmera |
+| Roda do mouse | Zoom |
+| Botão do meio (arrastar) | Girar / inclinar câmera |
+| Q / E | Rotacionar 45° |
+| Clique esquerdo | Selecionar |
+| Arrastar com esquerdo | Seleção em caixa |
+| Duplo clique | Selecionar todas do mesmo tipo na tela |
+| Shift + clique | Adicionar à seleção |
+| Botão direito | Mover / atacar |
+| A + botão direito | Atacar em movimento |
+| Ctrl + 1–9 | Criar grupo |
+| 1–9 | Chamar grupo |
+| H | Centralizar na base |
+| T / O / V / B / R / P / Y | Torres / petróleo / fábrica / quartel / refinaria / energia / torre pesada |
+| R (com construção ativa) | Girar a estrutura |
+| Esc | Cancelar construção / limpar seleção |
+| F5 | Reiniciar partida |
+
+> Observação: `A` também move a câmera para a esquerda (como no documento de design original).
+> Para atacar em movimento, use `A` + botão direito rapidamente, ou clique em "Atacar em movimento"
+> no aviso da HUD.
+
+### Objetivo
+
+Destruir o Quartel-General inimigo. O petróleo vem das plataformas (25 a cada 5 s, +25% por
+refinaria). Sucata é gerada passivamente e consumida por unidades pesadas.
+
+---
+
+## Arquitetura
+
+```
+Assets/_Project/
+├── Scripts/
+│   ├── Core/       Bootstrap, serviços, economia, seleção, comandos, câmera, config, smoke test
+│   ├── Map/        Noise, gerador de layout, malha + textura do terreno, props
+│   ├── Units/      Unit, motor, arma, projétil, barra de vida, construção de veículos
+│   ├── Buildings/  Building, factory de visuais, fila de produção, posicionamento
+│   ├── AI/         Comandante inimigo
+│   ├── UI/         HUD uGUI em pt-BR
+│   └── Fx/         Explosões, tracers
+├── Editor/         Configuração do projeto, build, verificação automática
+├── Scenes/         Battlefield.unity (vazia de propósito: tudo é gerado em runtime)
+└── Settings/       URP assets (gerados pelo setup)
+```
+
+Decisões de projeto:
+
+- **Cena vazia + bootstrap em runtime**: evita conflitos de merge em YAML de cena e permite
+  reconstruir a partida inteira com uma seed.
+- **Determinismo**: mapa, props e depósitos usam `Noise` + `System.Random` semeados.
+  O mesmo `-seed N` gera o mesmo campo de batalha.
+- **Sem singleton onipresente**: `GameServices` guarda referências de partida; sistemas recebem
+  o que precisam e nada é estático mutável fora dele.
+- **Materiais por instância** onde a cor varia (barras de vida); materiais compartilhados e
+  cacheados onde a cor é fixa (`MaterialLibrary`).
+- **Colisores só na raiz** de unidades/estruturas; partes visuais não têm física.
+
+Separar tudo em ScriptableObjects (`UnitDefinition`, `BuildingDefinition`) é o próximo passo
+da 0.2, quando os valores vão sair do código para assets versionados.
+
+---
+
+## Verificação e build
+
+Tudo é feito por um script do próprio repositório (idempotente, sem dependência de caminhos
+externos):
+
+```powershell
+# pipeline completo: setup -> SelfTest -> build -> smoke test no executável
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Smoke -Shot Builds\smoke.png
+
+# só as checagens de editor (dados, determinismo de mapa, economia)
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -SkipBuild
+
+# só o smoke test do executável já compilado
+powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -SkipSetup -SkipTest -SkipBuild -Smoke
+```
+
+Etapas puláveis com `-SkipSetup`, `-SkipTest`, `-SkipBuild`, `-Smoke`.
+O executável tem um autoteste embutido (`-smoke`) que abre uma partida real, cobre os
+sistemas principais e verifica se o frame não está preto/rosa; o processo retorna 0 quando
+todas as checagens passam. Logs ficam em `Logs/` (ignorado pelo Git).
+
+O relatório detalhado do build atual está em `BUILD_NOTES.md`.
+
+---
+
+## Ambiente
+
+| Item | Valor |
+|---|---|
+| Engine | Unity **6000.3.30f1** (6.3 LTS) |
+| Pipeline | URP 17.3.0 (embutido no editor, resolve offline) |
+| Editor instalado em | `D:\Program Files\Unity\Hub\Editor\6000.3.30f1` |
+| Link para o Hub | `C:\Program Files\Unity\Hub\Editor\6000.3.30f1` (junction) |
+
+O Hub só varre `C:\Program Files\Unity\Hub\Editor`. Como o editor está em `D:`, foi criado um
+junction apontando para ele, senão o Hub reporta "versão ausente" ao abrir o projeto.
+Se precisar recriar (Prompt de Administrador):
+
+```powershell
+New-Item -ItemType Junction `
+  -Path   'C:\Program Files\Unity\Hub\Editor\6000.3.30f1' `
+  -Target 'D:\Program Files\Unity\Hub\Editor\6000.3.30f1'
+```
+
+Para remover o link depois: `Remove-Item` na pasta em `C:` (apaga só o atalho).
+
+---
+
+## Roadmap
+
+- **0.2** — A* / NavMesh, minimapa, áudio, arte CC0, HUD 2.0, balanceamento.
+- **0.3** — menu principal, progressão com sucata, mais mapas/unidades, ScriptableObjects.
+- **0.4** — Netcode for GameObjects + Relay/Lobby, 2v2 / 1v1 / FFA, launcher e instalador.
