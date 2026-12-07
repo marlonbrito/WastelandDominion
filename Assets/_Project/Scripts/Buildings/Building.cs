@@ -83,6 +83,9 @@ namespace WastelandDominion.Buildings
 
             if (visualRoot != null && !instant) visualRoot.localScale = new Vector3(1f, 0.12f, 1f);
 
+            // Reserve the footprint so units path around the structure instead of through it.
+            RegisterNavigationBlock(true);
+
             if (definition.IsDefense)
             {
                 weapon = new Weapon
@@ -116,6 +119,18 @@ namespace WastelandDominion.Buildings
             Selected = value;
             if (Ring != null) Ring.SetVisible(value);
             if (Bar != null) Bar.SetVisible(value || Health < MaxHealth || !Constructed);
+        }
+
+        /// <summary>Adds or removes this structure's footprint from the navigation grid.</summary>
+        void RegisterNavigationBlock(bool blocked)
+        {
+            MapRuntime map = GameServices.Map;
+            if (map == null || map.Nav == null || Definition == null) return;
+
+            map.Nav.BlockStructure(transform.position, transform.eulerAngles.y, Definition.footprint, blocked);
+
+            // Every structure change can invalidate planned routes around it.
+            if (blocked) UnitRegistry.InvalidatePaths();
         }
 
         void Update()
@@ -290,6 +305,7 @@ namespace WastelandDominion.Buildings
             dead = true;
             Health = 0f;
 
+            RegisterNavigationBlock(false);
             UnitRegistry.Unregister(this);
             if (OilNode != null)
             {

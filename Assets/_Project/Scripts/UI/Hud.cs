@@ -35,6 +35,8 @@ namespace WastelandDominion.UI
         Tab tab = Tab.Build;
         Building tabProducer;
 
+        Minimap minimap;
+
         CanvasGroup endGroup;
         Text endTitle;
         Text endSubtitle;
@@ -66,12 +68,29 @@ namespace WastelandDominion.UI
             EnsureEventSystem();
             BuildTopBar();
             BuildBottomBar();
+            BuildMinimap();
             BuildToast();
             BuildEndScreen();
             BuildWarningFrame();
 
             RefreshResources();
             RefreshSelection();
+        }
+
+        void BuildMinimap()
+        {
+            // Sits above the command panel, on the right edge, clear of the bottom bar.
+            minimap = gameObject.AddComponent<Minimap>();
+            minimap.Build(canvas.transform, new Vector2(-14f, -86f), new Vector2(232f, 232f));
+
+            RectTransform frame = Panel(canvas.transform, "MinimapFrame",
+                new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-14f, -86f), new Vector2(232f, 232f),
+                new Color(0.72f, 0.47f, 0.16f, 0.35f));
+            frame.GetComponent<Image>().raycastTarget = false;
+            // Frame must sit behind the minimap image, not on top of it.
+            frame.SetSiblingIndex(canvas.transform.childCount - 1);
+            minimap.Rect.SetSiblingIndex(canvas.transform.childCount - 1);
         }
 
         static void EnsureEventSystem()
@@ -263,7 +282,8 @@ namespace WastelandDominion.UI
             int column = 0;
             int row = 0;
             const float width = 178f;
-            const float height = 36f;
+            const float height = 34f;
+            const float gap = 4f;
 
             for (int i = 0; i < definitions.Count; i++)
             {
@@ -271,11 +291,11 @@ namespace WastelandDominion.UI
 
                 string label = definition.displayName + "\n" + CostLabel(definition.oilCost, definition.scrapCost);
                 int definitionIndex = i;
-                Button button = AddButton(commandContent, label, new Vector2(column * (width + 6f), -row * (height + 5f)), new Vector2(width, height), () =>
+                Button button = AddButton(commandContent, label, new Vector2(column * (width + gap), -row * (height + gap)), new Vector2(width, height), () =>
                 {
                     GameServices.Placer.Begin(definitions[definitionIndex]);
                 });
-                button.GetComponentInChildren<Text>().fontSize = 12;
+                button.GetComponentInChildren<Text>().fontSize = 11;
 
                 column++;
                 if (column >= 3)
@@ -333,6 +353,27 @@ namespace WastelandDominion.UI
             UpdateQueue();
             UpdateToast();
             UpdateWarning();
+            HandleMinimapClick();
+        }
+
+        void HandleMinimapClick()
+        {
+            if (minimap == null) return;
+            if (!Input.GetMouseButtonDown(0)) return;
+            if (GameServices.MatchOver) return;
+
+            Canvas source = canvas;
+            Camera uiCamera = source != null && source.renderMode != RenderMode.ScreenSpaceOverlay
+                ? source.worldCamera
+                : null;
+
+            minimap.TryFocusAt(Input.mousePosition, uiCamera);
+        }
+
+        /// <summary>True when the pointer sits over the minimap; other systems skip the click.</summary>
+        public static bool PointerOverMinimap(Vector2 screenPosition)
+        {
+            return Minimap.PointerOverMinimap(screenPosition);
         }
 
         void RefreshResources()

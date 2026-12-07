@@ -46,30 +46,39 @@ WastelandDominion.exe -unlimited -nofog
 
 ## Verificações executadas
 
-### 1. Testes de dados e mapa (editor, batchmode)
+### 1. Testes de dados, mapa e navegação (editor, batchmode)
 
-`WastelandDominion.EditorTools.SelfTest.Run` — 16 checagens:
+`WastelandDominion.EditorTools.SelfTest.Run` — **23 checagens**:
 
 - 4 unidades por facção, 7 construções por facção;
 - custo e tempo de construção em todas;
 - determinismo do mapa por seed e diferença entre seeds;
 - áreas de spawn planas, 8 poços de petróleo sem sobreposição;
-- economia: recursos iniciais, débito, bloqueio por saldo, reembolso e renda.
+- economia: recursos iniciais, débito, bloqueio por saldo, reembolso e renda;
+- grade de navegação: cobertura, fração caminhável, rota entre as bases,
+  segmentos com linha de visão e desvio de muro bloqueado.
 
 ### 2. Smoke test do executável final
 
-`WastelandDominion.exe -smoke` — **20 checagens, todas aprovadas**:
+`WastelandDominion.exe -smoke` — **31 checagens, todas aprovadas**:
 
 - câmera, mapa, HUD, serviços e exército inicial;
 - 254 props e 254 obstáculos registrados;
 - renda de petróleo;
-- movimento de unidade (≈20 m);
+- movimento de unidade (≈18 m);
 - combate causando dano;
 - fila de produção entregando um tanque;
 - construção de torre validada e cobrada;
 - IA expandindo a base e produzindo unidades;
-- frame renderizado (luma 0,31) **sem shader rosa** (0,0%);
-- vitória ao destruir o QG inimigo;
+- **A\* em partida real**: rota com desvio contornando um muro de células
+  bloqueadas, destino alcançado com 0,2 m de erro;
+- **custo do pathfinding**: 0,09 ms em média, 0,11 ms no pior caso (40 rotas);
+- **convergência de grupo**: 15 unidades para o mesmo ponto, nenhuma presa;
+- **estrutura bloqueia e libera o grid** ao ser construída/destruída;
+- **minimapa**: terreno pintado (366 cores distintas), clique move a câmera
+  para o ponto clicado e o clique é consumido pela UI;
+- frame renderizado (luma ~0,30) **sem shader rosa** (0,0%);
+- vitória ao destruir o QG inimigo e liberação do grid no local;
 - zero exceções em runtime.
 
 Screenshots de evidência: `Builds/screenshot.png` (base do jogador) e
@@ -97,10 +106,11 @@ runtime, com definições de unidades/construções em código e materiais URP
 cacheados. Isso mantém o repositório sem dados binários de cena e permite
 reconstruir qualquer mapa a partir de uma seed.
 
-## Limitações conhecidas da 0.1
+## Limitações conhecidas da 0.2 (em andamento)
 
-- Sem pathfinding A*: unidades desviam de obstáculos por steering simples.
-- Sem minimapa, áudio, salvamento ou configurações gráficas in-game.
-- Arte com primitivas procedurais (a integração de assets CC0 é o próximo passo).
+- Áudio ainda não existe; arte em primitivas procedurais.
+- Pathfinding é por grid 2 m com suavização, não NavMesh: unidades grandes
+  (tanques) ainda podem raspar em quinas apertadas.
+- Sem salvamento, opções gráficas in-game ou menu principal.
 - IA 1v1 scriptada; dificuldade muda intervalos de produção/ataque.
-- Launcher, instalador e multiplayer ficam para as fases 0.3/0.4.
+- Multiplayer e instalador ficam para as fases seguintes.

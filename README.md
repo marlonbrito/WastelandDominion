@@ -35,6 +35,7 @@ guerra por petróleo, construção de base, veículos, torres, mapa procedural p
 | Arrastar com esquerdo | Seleção em caixa |
 | Duplo clique | Selecionar todas do mesmo tipo na tela |
 | Shift + clique | Adicionar à seleção |
+| Clique no minimapa | Pular a câmera para aquele ponto |
 | Botão direito | Mover / atacar |
 | A + botão direito | Atacar em movimento |
 | Ctrl + 1–9 | Criar grupo |
@@ -62,11 +63,11 @@ refinaria). Sucata é gerada passivamente e consumida por unidades pesadas.
 Assets/_Project/
 ├── Scripts/
 │   ├── Core/       Bootstrap, serviços, economia, seleção, comandos, câmera, config, smoke test
-│   ├── Map/        Noise, gerador de layout, malha + textura do terreno, props
-│   ├── Units/      Unit, motor, arma, projétil, barra de vida, construção de veículos
+│   ├── Map/        Noise, layout, terreno, props, NAVEGAÇÃO (NavGrid + A*), obstáculos
+│   ├── Units/      Unit, motor (segue path), arma, projétil, barra de vida, construção de veículos
 │   ├── Buildings/  Building, factory de visuais, fila de produção, posicionamento
 │   ├── AI/         Comandante inimigo
-│   ├── UI/         HUD uGUI em pt-BR
+│   ├── UI/         HUD uGUI em pt-BR + minimapa
 │   └── Fx/         Explosões, tracers
 ├── Editor/         Configuração do projeto, build, verificação automática
 ├── Scenes/         Battlefield.unity (vazia de propósito: tudo é gerado em runtime)
@@ -79,6 +80,14 @@ Decisões de projeto:
   reconstruir a partida inteira com uma seed.
 - **Determinismo**: mapa, props e depósitos usam `Noise` + `System.Random` semeados.
   O mesmo `-seed N` gera o mesmo campo de batalha.
+- **Navegação em duas camadas**: `NavGrid` guarda o que é permanentemente intransitável
+  (inclinação do terreno e props) e um contador de ocupantes por célula para estruturas
+  dinâmicas. Construir bloqueia, destruir libera — sem reconstruir o grid inteiro.
+- **A\* com 8 direções e sem corte de esquina**: usa heap binário, buffers reaproveitados
+  (zero alocação por consulta), teto de nós expandidos e suavização por linha de visão.
+  Medido em ~0,09 ms por rota em mapa de 140 m.
+- **Steering como fallback**: distâncias curtas com linha de visão livre vão direto, sem
+  consultar o pathfinder; a separação entre unidades continua cuidando do empurra-empurra.
 - **Sem singleton onipresente**: `GameServices` guarda referências de partida; sistemas recebem
   o que precisam e nada é estático mutável fora dele.
 - **Materiais por instância** onde a cor varia (barras de vida); materiais compartilhados e
@@ -111,6 +120,9 @@ O executável tem um autoteste embutido (`-smoke`) que abre uma partida real, co
 sistemas principais e verifica se o frame não está preto/rosa; o processo retorna 0 quando
 todas as checagens passam. Logs ficam em `Logs/` (ignorado pelo Git).
 
+Checagens atuais: **23 no editor** (dados, mapa, economia, navegação) e **31 no executável**
+(gameplay, A\* em partida real, minimapa, render).
+
 O relatório detalhado do build atual está em `BUILD_NOTES.md`.
 
 ---
@@ -140,6 +152,6 @@ Para remover o link depois: `Remove-Item` na pasta em `C:` (apaga só o atalho).
 
 ## Roadmap
 
-- **0.2** — A* / NavMesh, minimapa, áudio, arte CC0, HUD 2.0, balanceamento.
+- **0.2** — A* / NavMesh ✅, minimapa ✅, áudio, arte CC0, HUD 2.0, balanceamento.
 - **0.3** — menu principal, progressão com sucata, mais mapas/unidades, ScriptableObjects.
 - **0.4** — Netcode for GameObjects + Relay/Lobby, 2v2 / 1v1 / FFA, launcher e instalador.

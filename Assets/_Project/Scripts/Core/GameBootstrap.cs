@@ -198,6 +198,9 @@ namespace WastelandDominion.Core
             mapRoot.transform.SetParent(transform, false);
 
             MapRuntime runtime = TerrainRenderer.Build(layout, mapRoot.transform);
+
+            // The grid bakes slope and static props, so it must be built after the props exist.
+            runtime.BuildNavigation(2f);
             return runtime;
         }
 

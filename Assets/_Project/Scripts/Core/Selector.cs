@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using WastelandDominion.Buildings;
+using WastelandDominion.UI;
 using WastelandDominion.Units;
 
 namespace WastelandDominion.Core
@@ -99,6 +100,7 @@ namespace WastelandDominion.Core
 
         bool PointerOverUi()
         {
+            if (Minimap.PointerOverMinimap(Input.mousePosition)) return true;
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         }
 
@@ -112,7 +114,6 @@ namespace WastelandDominion.Core
                 dragStart = Input.mousePosition;
                 dragging = false;
             }
-
             if (Input.GetMouseButton(0) && !PointerOverUi())
             {
                 if ((Input.mousePosition - dragStart).sqrMagnitude > 144f) dragging = true;

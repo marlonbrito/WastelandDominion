@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using WastelandDominion.Buildings;
 using WastelandDominion.MapGen;
+using WastelandDominion.UI;
 using WastelandDominion.Units;
 
 namespace WastelandDominion.Core
@@ -287,6 +288,238 @@ namespace WastelandDominion.Core
             Check("IA produz unidades", enemyPeak > enemyUnitsBefore || sawProduction,
                 "peak=" + enemyPeak + " (base " + enemyUnitsBefore + ") fila=" + sawProduction);
 
+            // ----------------------------------------------------- navegacao
+            MapRuntime navMap = GameServices.Map;
+            Check("Grid de navegacao construido",
+                navMap != null && navMap.Nav != null && navMap.Pathfinder != null,
+                navMap != null && navMap.Nav != null
+                    ? ("cells=" + navMap.Nav.Width + "x" + navMap.Nav.Height
+                       + " walkable=" + (navMap.Nav.WalkableFraction * 100f).ToString("F1") + "%")
+                    : "nav=null");
+
+            Unit walker = FirstAliveUnit(true);
+            if (navMap != null && navMap.Nav != null && walker != null && walker.Motor != null)
+            {
+                // Drop a wall of blocked cells between the unit and its goal. A pure steering
+                // unit would slide along it; the pathfinder must route around.
+                Vector3 start = walker.transform.position;
+                Vector3 goal = start + new Vector3(30f, 0f, 0f);
+                goal = navMap.Snap(goal);
+
+                Vector3 wallCenter = start + new Vector3(13f, 0f, 0f);
+                for (int i = 0; i < 14; i++)
+                {
+                    Vector3 p = wallCenter + new Vector3(0f, 0f, -13f + i * 2f);
+                    navMap.Nav.BlockCircle(p, 2.4f, true);
+                }
+
+                walker.MoveOrder(goal);
+                yield return new WaitForSeconds(0.1f);
+                int waypoints = walker.Motor.RemainingWaypoints;
+
+                yield return new WaitForSeconds(5f);
+
+                Vector3 delta = walker.transform.position - goal;
+                delta.y = 0f;
+                float remaining = delta.magnitude;
+
+                Check("A* gera rota com desvio", waypoints >= 2, "waypoints=" + waypoints);
+                Check("Unidade alcanca destino contornando obstaculo", remaining < 9f,
+                    "dist=" + remaining.ToString("F1") + " falhou=" + walker.Motor.PathFailed);
+
+                walker.StopOrder();
+                navMap.Nav.UnblockCircle(wallCenter, 2.4f);
+                for (int i = 0; i < 14; i++)
+                {
+                    Vector3 p = wallCenter + new Vector3(0f, 0f, -13f + i * 2f);
+                    navMap.Nav.UnblockCircle(p, 2.4f);
+                }
+            }
+            else
+            {
+                Check("A* gera rota com desvio", false, "sem unidade/mapa");
+                Check("Unidade alcanca destino contornando obstaculo", false, "sem unidade/mapa");
+            }
+
+            // -------------------------------------- navegacao apos construcao
+            if (navMap != null && navMap.Nav != null && navMap.Nav.Version > 0)
+            {
+                int versionBefore = navMap.Nav.Version;
+                Vector3 spot = GameServices.Player.Headquarters.transform.position;
+                BuildingDefinition depot = FindBuildingDefinition(BuildingKind.PowerStation);
+
+                int blockedBefore = CountBlockedCells(navMap, spot, 8f);
+                navMap.Nav.BlockStructure(spot, 0f, new Vector2(8f, 8f), true);
+                int blockedAfter = CountBlockedCells(navMap, spot, 8f);
+                navMap.Nav.BlockStructure(spot, 0f, new Vector2(8f, 8f), false);
+                int blockedReleased = CountBlockedCells(navMap, spot, 8f);
+
+                Check("Estrutura bloqueia e libera o grid",
+                    blockedAfter > blockedBefore && blockedReleased == blockedBefore
+                    && navMap.Nav.Version > versionBefore,
+                    "celulas " + blockedBefore + "->" + blockedAfter + "->" + blockedReleased
+                    + " versao=" + navMap.Nav.Version);
+            }
+            else
+            {
+                Check("Estrutura bloqueia e libera o grid", false, "grid ausente");
+            }
+
+            // --------------------------------------------- estresse de navegacao
+            if (navMap != null && navMap.Nav != null)
+            {
+                Vector3 rally = navMap.SpawnPoint(0) + new Vector3(0f, 0f, -6f);
+                rally = navMap.Snap(rally);
+
+                FactionId faction = GameServices.Config.playerFaction;
+                string prefix = faction == FactionId.Remnants ? "rem_" : "asc_";
+                UnitDefinition scoutDef = GameDatabase.Unit(prefix + "scout");
+
+                int spawned = 0;
+                for (int i = 0; i < 12 && scoutDef != null; i++)
+                {
+                    Vector3 p = rally + new Vector3(-10f + (i % 4) * 5f, 0f, (i / 4) * 4f);
+                    Unit u = UnitFactory.Spawn(scoutDef, navMap.Snap(p), true);
+                    if (u != null) spawned++;
+                }
+
+                for (int i = 0; i < UnitRegistry.Units.Count; i++)
+                {
+                    Unit u = UnitRegistry.Units[i];
+                    if (u == null || !u.IsAlive || !u.IsPlayerOwned) continue;
+                    u.MoveOrder(rally);
+                }
+
+                yield return new WaitForSeconds(6f);
+
+                // Everyone should have converged on the rally point instead of stalling.
+                int arrived = 0;
+                int stuck = 0;
+                for (int i = 0; i < UnitRegistry.Units.Count; i++)
+                {
+                    Unit u = UnitRegistry.Units[i];
+                    if (u == null || !u.IsAlive || !u.IsPlayerOwned) continue;
+
+                    Vector3 d = u.transform.position - rally;
+                    d.y = 0f;
+                    if (d.magnitude < 12f) arrived++;
+                    else if (u.Motor != null && u.Motor.HasDestination && u.Motor.CurrentSpeed < 0.4f) stuck++;
+                }
+
+                Check("Grupo converge para o mesmo destino", arrived >= spawned + 3 && stuck == 0,
+                    "chegaram=" + arrived + " presos=" + stuck + " total=" + (spawned + 3));
+
+                for (int i = 0; i < UnitRegistry.Units.Count; i++)
+                {
+                    Unit u = UnitRegistry.Units[i];
+                    if (u != null) u.StopOrder();
+                }
+            }
+
+            // -------------------------------------------------- custo do A*
+            if (navMap != null && navMap.Nav != null && navMap.Pathfinder != null)
+            {
+                NavPathfinder bench = navMap.Pathfinder;
+                List<Vector3> scratch = new List<Vector3>(256);
+
+                Vector3 a = navMap.SpawnPoint(0);
+                Vector3 b = navMap.SpawnPoint(1);
+
+                // Warm up so the internal buffers are allocated before timing.
+                bench.TryFindPath(navMap.Nav, a, b, scratch);
+
+                int iterations = 40;
+                float worst = 0f;
+                float total = 0f;
+                int success = 0;
+
+                for (int i = 0; i < iterations; i++)
+                {
+                    // Vary the endpoints so the search space is not identical every time.
+                    Vector3 from = a + new Vector3((i % 7) - 3f, 0f, (i % 5) - 2f);
+                    Vector3 to = b + new Vector3((i % 3) - 1f, 0f, (i % 4) - 2f);
+
+                    float t0 = Time.realtimeSinceStartup;
+                    bool ok = bench.TryFindPath(navMap.Nav, from, to, scratch);
+                    float elapsed = (Time.realtimeSinceStartup - t0) * 1000f;
+
+                    if (ok) success++;
+                    total += elapsed;
+                    if (elapsed > worst) worst = elapsed;
+                }
+
+                float average = total / iterations;
+                Check("A* resolve rota em tempo de frame", success >= iterations - 2 && worst < 12f,
+                    "media=" + average.ToString("F2") + "ms pior=" + worst.ToString("F2")
+                    + "ms ok=" + success + "/" + iterations);
+            }
+            else
+            {
+                Check("A* resolve rota em tempo de frame", false, "grid ausente");
+            }
+
+            Minimap minimap = FindMinimap();
+            bool minimapDrawn = false;
+            string minimapDetail = "minimap=null";
+            if (minimap != null && minimap.Rect != null)
+            {
+                Texture2D texture = ReadMinimapTexture(minimap);
+                if (texture != null)
+                {
+                    Color32[] data = texture.GetPixels32();
+                    HashSet<int> unique = new HashSet<int>();
+                    float minLuma = 1f;
+                    float maxLuma = 0f;
+                    for (int i = 0; i < data.Length; i += 11)
+                    {
+                        Color32 c = data[i];
+                        unique.Add((c.r << 16) | (c.g << 8) | c.b);
+                        float luma = (c.r + c.g + c.b) / 765f;
+                        if (luma < minLuma) minLuma = luma;
+                        if (luma > maxLuma) maxLuma = luma;
+                    }
+                    minimapDrawn = unique.Count >= 8 && maxLuma > 0.05f && maxLuma - minLuma > 0.05f;
+                    minimapDetail = "cores=" + unique.Count + " luma=" + minLuma.ToString("F2")
+                        + ".." + maxLuma.ToString("F2");
+                }
+                else
+                {
+                    minimapDetail = "textura=null";
+                }
+            }
+
+            Check("Minimapa construido", minimap != null && minimap.Rect != null);
+            Check("Minimapa renderiza o terreno", minimapDrawn, minimapDetail);
+
+            // Clicking the minimap must move the camera to the clicked spot and must not leak
+            // into the 3D world. Clicking the top-right corner should land near that corner.
+            if (minimap != null && minimap.Rect != null && rig != null)
+            {
+                float mapSize = GameServices.Map.Layout.size;
+                Rect area = minimap.Rect.rect;
+                Vector2 cornerLocal = new Vector2(area.xMax - 4f, area.yMax - 4f);
+                Vector2 cornerScreen = RectTransformUtility.WorldToScreenPoint(null, minimap.Rect.TransformPoint(cornerLocal));
+
+                bool overMap = Minimap.PointerOverMinimap(cornerScreen);
+                bool moved = minimap.TryFocusAt(cornerScreen, null);
+                yield return null;
+
+                // The rig eases towards the target, so assert the destination, not the easing.
+                Vector3 focus = rig.TargetFocus;
+                // Normalised expectation: near (+x, +z) corner of the map.
+                float expected = mapSize * 0.4f;
+                bool landed = focus.x > expected && focus.z > expected;
+
+                Check("Minimapa aceita clique e move a camera", overMap && moved && landed,
+                    "over=" + overMap + " movido=" + moved
+                    + " foco=" + focus.x.ToString("F0") + "," + focus.z.ToString("F0")
+                    + " esperado>=" + expected.ToString("F0"));
+                Check("Clique no minimapa e consumido pela UI", overMap && Minimap.PointerOverMinimap(cornerScreen),
+                    "consumido=" + overMap);
+
+                if (home != null) rig.SnapTo(home.transform.position);
+            }
+
             // ------------------------------------------------------ render
             yield return new WaitForSeconds(0.5f);
             yield return CheckRender();
@@ -295,10 +528,25 @@ namespace WastelandDominion.Core
             Building enemyHq = FindHeadquarters(false);
             if (enemyHq != null)
             {
+                int versionBeforeDeath = navMap != null && navMap.Nav != null ? navMap.Nav.Version : -1;
+                Vector3 hqSpot = enemyHq.transform.position;
+                Vector2 hqFootprint = enemyHq.Definition.footprint;
+
                 enemyHq.TakeDamage(999999f, null);
                 yield return new WaitForSeconds(0.4f);
+
                 Check("Vitoria ao destruir o QG inimigo", GameServices.MatchOver,
                     enemyHq.IsAlive ? "QG ainda vivo" : "QG destruido");
+
+                // A destroyed structure must release its footprint, or the map slowly fills up
+                // with invisible walls as the match goes on.
+                if (navMap != null && navMap.Nav != null)
+                {
+                    Check("QG destruido libera o grid de navegacao",
+                        navMap.Nav.Version > versionBeforeDeath && navMap.Nav.IsWalkableWorld(hqSpot),
+                        "mapa ok no local do QG versao " + versionBeforeDeath + "->" + navMap.Nav.Version
+                        + " footprint=" + hqFootprint.x + "x" + hqFootprint.y);
+                }
             }
             else
             {
@@ -524,6 +772,42 @@ namespace WastelandDominion.Core
                 if (b != null && b.IsAlive && b.IsPlayerOwned == playerSide && b.Queue.Count > 0) return true;
             }
             return false;
+        }
+
+        static Minimap FindMinimap()
+        {
+            return GameServices.Hud != null ? GameServices.Hud.GetComponent<Minimap>() : null;
+        }
+
+        /// <summary>Counts unwalkable cells inside a world-space radius, used by the grid test.</summary>
+        static int CountBlockedCells(MapRuntime map, Vector3 center, float radius)
+        {
+            if (map == null || map.Nav == null) return 0;
+
+            NavGrid nav = map.Nav;
+            int count = 0;
+            int minX, minZ, maxX, maxZ;
+
+            minX = Mathf.FloorToInt((center.x - radius - nav.Origin.x) / nav.CellSize);
+            maxX = Mathf.FloorToInt((center.x + radius - nav.Origin.x) / nav.CellSize);
+            minZ = Mathf.FloorToInt((center.z - radius - nav.Origin.z) / nav.CellSize);
+            maxZ = Mathf.FloorToInt((center.z + radius - nav.Origin.z) / nav.CellSize);
+
+            for (int z = Mathf.Max(0, minZ); z <= Mathf.Min(nav.Height - 1, maxZ); z++)
+            {
+                for (int x = Mathf.Max(0, minX); x <= Mathf.Min(nav.Width - 1, maxX); x++)
+                {
+                    if (!nav.IsWalkable(x, z)) count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>Reads the minimap texture it exposes (no reflection, no hierarchy search).</summary>
+        static Texture2D ReadMinimapTexture(Minimap minimap)
+        {
+            return minimap != null ? minimap.Texture : null;
         }
     }
 }

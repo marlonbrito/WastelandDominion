@@ -24,6 +24,7 @@ namespace WastelandDominion.EditorTools
             CheckSpawnFlatness();
             CheckOilPlacement();
             CheckEconomy();
+            CheckNavigation();
 
             if (failures == 0) Debug.Log("[WD][TEST] TODOS OS CHECKS PASSARAM");
             else Debug.LogError("[WD][TEST] " + failures + " CHECK(S) FALHARAM");
@@ -138,9 +139,73 @@ namespace WastelandDominion.EditorTools
             Check("Depósitos dentro dos limites", inside);
         }
 
-        static void CheckEconomy()
+        static void CheckNavigation()
         {
-            GameObject go = new GameObject("EconomyTest");
+            MapLayout map = MapGenerator.Generate(424242, 140f, 96);
+            ObstacleRegistry.Clear();
+
+            NavGrid grid = new NavGrid();
+            grid.Build(map, 2f);
+
+            Check("Grid de navegação cobre o mapa", grid.Width > 0 && grid.Height == grid.Width
+                && grid.Width * 2 >= (int)(map.size / 2f) - 2,
+                "cells=" + grid.Width + "x" + grid.Height + " cellSize=" + grid.CellSize);
+
+            float walkable = grid.WalkableFraction;
+            Check("Grid tem área caminhável plausível", walkable > 0.35f && walkable < 0.95f,
+                "walkable=" + (walkable * 100f).ToString("F1") + "%");
+
+            NavPathfinder pathfinder = new NavPathfinder();
+            List<Vector3> path = new List<Vector3>();
+
+            Vector3 from = map.spawnPoints[0];
+            Vector3 to = map.spawnPoints[1];
+            bool found = pathfinder.TryFindPath(grid, from, to, path);
+
+            Check("A* liga as duas bases", found && path.Count >= 2,
+                "waypoints=" + path.Count + " expandidos=" + pathfinder.LastExpandedNodes);
+
+            bool insideMap = true;
+            for (int i = 0; i < path.Count; i++)
+            {
+                if (!map.InsideBounds(path[i], 1f)) insideMap = false;
+            }
+            Check("Caminho permanece dentro do mapa", found && insideMap);
+
+            bool walkablePath = true;
+            for (int i = 0; i < path.Count - 1 && walkablePath; i++)
+            {
+                if (!pathfinder.HasLineOfSight(grid, path[i], path[i + 1])) walkablePath = false;
+            }
+            Check("Segmentos do caminho têm linha de visão livre", found && walkablePath);
+
+            // A wall of blocked cells must be routed around, not through.
+            Vector3 wallCenter = map.spawnPoints[0] + (map.spawnPoints[1] - map.spawnPoints[0]) * 0.5f;
+            NavGrid walled = new NavGrid();
+            walled.Build(map, 2f);
+            for (int i = 0; i < 18; i++)
+            {
+                Vector3 p = wallCenter + new Vector3(0f, 0f, -18f + i * 2f);
+                walled.BlockCircle(p, 2.2f, true);
+            }
+
+            List<Vector3> around = new List<Vector3>();
+            bool foundAround = new NavPathfinder().TryFindPath(walled, from, to, around);
+            Check("A* contorna muro bloqueado", foundAround && around.Count >= 2,
+                "waypoints=" + around.Count);
+
+            // Every waypoint of the detour must stay clear of the wall band.
+            bool clear = true;
+            for (int i = 0; i < around.Count; i++)
+            {
+                Vector3 d = around[i] - wallCenter;
+                if (Mathf.Abs(d.x) < 3f && Mathf.Abs(d.z) < 20f) clear = false;
+            }
+            Check("Rota desviada não cruza o muro", foundAround && clear);
+        }
+
+        static void CheckEconomy()
+        {            GameObject go = new GameObject("EconomyTest");
             try
             {
                 Economy economy = go.AddComponent<Economy>();

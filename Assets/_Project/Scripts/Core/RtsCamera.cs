@@ -133,6 +133,9 @@ namespace WastelandDominion.Core
             }
         }
 
+        /// <summary>Point the camera is gliding towards (Focus catches up smoothly).</summary>
+        public Vector3 TargetFocus { get { return targetFocus; } }
+
         public void FocusOn(Vector3 point)
         {
             point.y = 0f;

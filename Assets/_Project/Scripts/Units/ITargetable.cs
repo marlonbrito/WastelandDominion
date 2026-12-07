@@ -47,6 +47,20 @@ namespace WastelandDominion.Units
             Buildings.Clear();
         }
 
+        /// <summary>
+        /// Flags every motor so the next update re-plans its route. Called when the navigation
+        /// grid changes (a structure is built or destroyed).
+        /// </summary>
+        public static void InvalidatePaths()
+        {
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit == null || unit.Motor == null) continue;
+                unit.Motor.MarkPathStale();
+            }
+        }
+
         public static Unit FindNearestEnemy(Vector3 position, FactionId faction, float maxRange)
         {
             Unit best = null;
