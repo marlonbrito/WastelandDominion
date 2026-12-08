@@ -21,7 +21,7 @@ passa por revisão antes do commit.
 |---|---|
 | O titular reivindica copyright sobre o projeto como um todo? | **Sim**, sobre a obra como conjunto: arquitetura, seleção, organização, documentação, arte procedural, nomes e identidade visual |
 | Há código de terceiros copiado? | **Não.** Não há trechos colados de repositórios, livros ou código proprietário de terceiros |
-| Assets de terceiros? | **Nenhum** asset externo no build atual (arte 100% procedural). Ver [CREDITS.md](../CREDITS.md) |
+| Assets de terceiros? | **Somente CC0 de apoio** (texturas ambientCG e efeitos Kenney); a base da arte é procedural. Ver [CREDITS.md](../CREDITS.md) |
 | Dependências? | Unity, URP, uGUI, TextMeshPro, Burst e Mono — sob licenças próprias. Ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 ## 3. O que é incerto (e como o projeto trata)

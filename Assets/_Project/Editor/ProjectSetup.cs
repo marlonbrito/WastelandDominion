@@ -170,8 +170,7 @@ namespace WastelandDominion.EditorTools
             return false;
         }
 
-        static void ConfigureQuality()
-        {
+        static void ConfigureQuality()        {
             QualitySettings.shadows = UnityEngine.ShadowQuality.All;
             QualitySettings.shadowResolution = UnityEngine.ShadowResolution.High;
             QualitySettings.shadowDistance = 220f;

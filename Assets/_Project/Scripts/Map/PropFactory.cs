@@ -7,6 +7,7 @@ namespace WastelandDominion.MapGen
     public static class PropFactory
     {
         static readonly List<Mesh> RockVariants = new List<Mesh>();
+        static readonly List<Material> RockMaterials = new List<Material>();
 
         public static void BuildProps(MapLayout layout, Transform parent)
         {
@@ -97,7 +98,7 @@ namespace WastelandDominion.MapGen
             MeshFilter filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = MaterialLibrary.Lit(Palette.Rock, 0.08f, 0f);
+            renderer.sharedMaterial = RockMaterial(spec, index);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
 
             // No collider on props: they block units through ObstacleRegistry and must not
@@ -262,6 +263,37 @@ namespace WastelandDominion.MapGen
             return RockVariants[variant];
         }
 
+        /// <summary>
+        /// One material per rock variant, built from the CC0 rock albedo tinted a little
+        /// differently each time. Sharing a single material would make every boulder in the
+        /// map identical; three tinted variants keep the field from looking cloned.
+        ///
+        /// The tint hovers around white on purpose: the CC0 albedo already carries the stone
+        /// colour, so a dark tint would multiply it into near-black (this was a real bug).
+        /// </summary>
+        static Material RockMaterial(PropSpec spec, int index)
+        {
+            int variant = index % 3;
+            while (RockMaterials.Count <= variant)
+            {
+                // 1.0 = the texture as photographed; the spread only desaturates warm vs cool.
+                Color[] tints =
+                {
+                    new Color(1.20f, 1.10f, 0.98f),
+                    new Color(0.92f, 0.92f, 0.96f),
+                    new Color(1.05f, 1.00f, 0.88f)
+                };
+
+                Material material = TextureLibrary.Rock != null
+                    ? MaterialLibrary.Textured(TextureLibrary.Rock, tints[variant], 0.08f, 1.6f)
+                    : MaterialLibrary.Lit(Palette.Rock, 0.08f, 0f);
+
+                RockMaterials.Add(material);
+            }
+
+            return RockMaterials[variant];
+        }
+
         static Mesh BuildIcoRock(int variant)
         {
             // Icosahedron, one subdivision, radial noise -> faceted boulder.
@@ -313,9 +345,21 @@ namespace WastelandDominion.MapGen
             int[] triangles = new int[finalVerts.Count];
             for (int i = 0; i < triangles.Length; i++) triangles[i] = i;
 
+            // Spherical UVs: the rock mesh had none, so any texture would sample a single texel.
+            // There is one seam at -X, hidden by the facet noise and the small on-screen size.
+            Vector2[] uvs = new Vector2[finalVerts.Count];
+            for (int i = 0; i < finalVerts.Count; i++)
+            {
+                Vector3 v = finalVerts[i].normalized;
+                uvs[i] = new Vector2(
+                    Mathf.Atan2(v.z, v.x) / (2f * Mathf.PI) + 0.5f,
+                    Mathf.Asin(Mathf.Clamp(v.y, -1f, 1f)) / Mathf.PI + 0.5f);
+            }
+
             Mesh mesh = new Mesh();
             mesh.name = "Rock" + variant;
             mesh.SetVertices(finalVerts);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

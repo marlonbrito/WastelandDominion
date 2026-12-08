@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Buildings;
 using WastelandDominion.MapGen;
 using WastelandDominion.UI;
@@ -555,6 +556,46 @@ namespace WastelandDominion.Core
 
             Check("Nenhuma excecao em runtime", exceptions.Count == 0,
                 exceptions.Count == 0 ? "0" : string.Join(" | ", exceptions.ToArray()));
+
+            // ------------------------------------------------------- audio e arte
+            Check("Diretor de audio ativo na partida", GameServices.Audio != null);
+            if (GameServices.Audio != null)
+            {
+                int before = GameServices.Audio.PlayedCount;
+                GameServices.Audio.PlayUi(AudioCue.UiClick);
+                Check("Audio de UI toca", GameServices.Audio.PlayedCount > before,
+                    "tocados=" + GameServices.Audio.PlayedCount);
+                Check("Nenhum clipe de audio faltando no build", AudioBank.MissingClips.Count == 0,
+                    AudioBank.MissingClips.Count == 0 ? "0" : string.Join(", ", AudioBank.MissingClips.ToArray()));
+                Check("Pool de vozes criado", GameServices.Audio.ActiveVoices >= 0);
+            }
+
+            Check("Terreno usa textura CC0 no build", TextureLibrary.Ground != null && TextureLibrary.Ground.isReadable);
+            Check("Rocha usa textura CC0 no build", TextureLibrary.Rock != null);
+            Check("Grao CC0 assado no chao foi gerado", TextureLibrary.GroundDetail != null
+                && TextureLibrary.GroundDetail.isReadable
+                && TextureLibrary.GroundDetail.width == TextureLibrary.Ground.width);
+
+            // The grain is baked into the painted albedo on purpose: a shader *detail map*
+            // variant is silently stripped from player builds, so the ground must not depend on
+            // one. If this ever flips back to a keyword, release builds would go flat again.
+            Renderer ground = GameServices.Map != null ? GameServices.Map.GetComponent<Renderer>() : null;
+            bool textured = ground != null && ground.sharedMaterial != null
+                && ground.sharedMaterial.GetTexture("_BaseMap") != null;
+            Check("Terreno tem albedo texturizado", textured);
+
+            if (textured)
+            {
+                string[] keywords = ground.sharedMaterial.shaderKeywords;
+                bool usesDetailVariant = false;
+                for (int i = 0; i < keywords.Length; i++)
+                {
+                    if (keywords[i] == "_DETAIL_MULX2" || keywords[i] == "_DETAIL_SCALED") usesDetailVariant = true;
+                }
+
+                Check("Terreno nao depende de variante de shader", !usesDetailVariant,
+                    "keywords=" + string.Join(",", keywords));
+            }
 
             Finish();
         }

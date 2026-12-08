@@ -9,8 +9,8 @@ Build funcional para Windows x64, gerado a partir deste repositório.
 | Pipeline | Universal Render Pipeline **17.3.0** |
 | Backend | Mono, build x86_64 |
 | Executável | `Builds/Win64/WastelandDominion.exe` |
-| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (35 MB, 172 arquivos) |
-| Tamanho da pasta | ~92 MB (165 arquivos) |
+| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (36 MB, 173 arquivos) |
+| Tamanho da pasta | ~93 MB (168 arquivos) |
 | Licença | Proprietária — [LICENSE.md](LICENSE.md) + [EULA.md](EULA.md) |
 | Gerado em | 2026-12-07 |
 
@@ -45,6 +45,8 @@ WastelandDominion.exe -unlimited -nofog
 | Terreno procedural por seed + props + poços | ✅ |
 | IA inimiga (economia, expansão, exército, ondas) | ✅ |
 | HUD em português (recursos, seleção, fila, comandos) | ✅ |
+| Áudio (28 efeitos CC0, mudo com `M`) | ✅ |
+| Texturas CC0 de chão e rocha | ✅ |
 | Tela de vitória/derrota | ✅ |
 | Instalador / launcher / multiplayer | ⏳ fase seguinte |
 
@@ -52,7 +54,7 @@ WastelandDominion.exe -unlimited -nofog
 
 ### 1. Testes de dados, mapa e navegação (editor, batchmode)
 
-`WastelandDominion.EditorTools.SelfTest.Run` — **23 checagens**:
+`WastelandDominion.EditorTools.SelfTest.Run` — **29 checagens**:
 
 - 4 unidades por facção, 7 construções por facção;
 - custo e tempo de construção em todas;
@@ -60,11 +62,13 @@ WastelandDominion.exe -unlimited -nofog
 - áreas de spawn planas, 8 poços de petróleo sem sobreposição;
 - economia: recursos iniciais, débito, bloqueio por saldo, reembolso e renda;
 - grade de navegação: cobertura, fração caminhável, rota entre as bases,
-  segmentos com linha de visão e desvio de muro bloqueado.
+  segmentos com linha de visão e desvio de muro bloqueado;
+- **áudio e arte**: 28 clipes CC0 carregados, nenhum ausente, todas as
+  `AudioCue` resolvem, texturas de chão e rocha presentes e legíveis.
 
 ### 2. Smoke test do executável final
 
-`WastelandDominion.exe -smoke` — **31 checagens, todas aprovadas**:
+`WastelandDominion.exe -smoke` — **40 checagens, todas aprovadas**:
 
 - câmera, mapa, HUD, serviços e exército inicial;
 - 254 props e 254 obstáculos registrados;
@@ -82,11 +86,15 @@ WastelandDominion.exe -unlimited -nofog
 - **minimapa**: terreno pintado (366 cores distintas), clique move a câmera
   para o ponto clicado e o clique é consumido pela UI;
 - frame renderizado (luma ~0,30) **sem shader rosa** (0,0%);
+- **áudio**: diretor presente, efeito de UI toca, pool de vozes criado e
+  nenhum clipe ausente no build;
+- **arte**: chão e rocha CC0 presentes, grão assado no albedo do terreno e o
+  terreno **não depende de variante de shader** (que é removida do player);
 - vitória ao destruir o QG inimigo e liberação do grid no local;
 - zero exceções em runtime.
 
-Screenshots de evidência: `Builds/screenshot.png` (base do jogador) e
-`Builds/screenshot-overview.png` (campo de batalha).
+Screenshots de evidência: `Builds/smoke.png` (base do jogador) e
+`Builds/smoke-overview.png` (campo de batalha).
 
 ## Como reconstruir
 
@@ -109,7 +117,8 @@ O `package.ps1` monta o zip de distribuição: copia o build (sem a pasta
 `LICENCA.txt`, `EULA.txt`, `AVISOS-TERCEIROS.md`, `CREDITOS.md` e os screenshots, grava o
 `.sha256` e **valida o conteúdo do zip** antes de terminar (falha se faltar arquivo
 obrigatório ou sobrar lixo). A versão sai de `bundleVersion` (`ProjectSetup.cs`) — nenhum
-número duplicado no repositório.
+número duplicado no repositório. O zip é escrito com caminhos em `/` e timestamps fixos, então
+o mesmo build gera o mesmo SHA-256.
 
 O zip é escrito com caminhos em `/` (exigência da especificação ZIP). O método padrão do
 .NET Framework grava `\`, o que quebra a extração em `unzip`/macOS/Linux — por isso o
@@ -125,7 +134,9 @@ reconstruir qualquer mapa a partir de uma seed.
 
 ## Limitações conhecidas da 0.2
 
-- Áudio ainda não existe; arte em primitivas procedurais.
+- Áudio e arte são CC0 de apoio: 28 efeitos sonoros Kenney e texturas de grão
+  ambientCG sobre a arte procedural. Ainda faltam modelos de veículos/prédios
+  e música; a direção de arte final entra na fase 0.3.
 - Pathfinding é por grid 2 m com suavização, não NavMesh: unidades grandes
   (tanques) ainda podem raspar em quinas apertadas.
 - Sem salvamento, opções gráficas in-game ou menu principal.

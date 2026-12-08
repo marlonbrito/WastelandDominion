@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Core;
 using WastelandDominion.Fx;
 using WastelandDominion.MapGen;
@@ -175,6 +176,7 @@ namespace WastelandDominion.Buildings
                 Bar.SetVisible(false);
             }
             ExplosionFx.Spawn(transform.position + Vector3.up * 1f, 1.4f, new Color(0.9f, 0.85f, 0.6f));
+            if (IsPlayerOwned) Sfx.Confirm();
 
             if (IsPlayerOwned && GameServices.Hud != null) GameServices.Hud.Toast(Definition.displayName + ": " + Strings.BuildingComplete);
         }
@@ -263,7 +265,7 @@ namespace WastelandDominion.Buildings
             string failure;
             if (!CanEnqueue(definition, out failure))
             {
-                if (GameServices.Hud != null && IsPlayerOwned) GameServices.Hud.Toast(failure);
+                if (GameServices.Hud != null && IsPlayerOwned) GameServices.Hud.ToastError(failure);
                 return false;
             }
 
@@ -314,6 +316,7 @@ namespace WastelandDominion.Buildings
             }
 
             ExplosionFx.Spawn(transform.position + Vector3.up * 1.5f, 6f, new Color(1f, 0.55f, 0.2f));
+            Sfx.BuildingDestroyed(transform.position);
 
             Collider[] colliders = GetComponentsInChildren<Collider>();
             for (int i = 0; i < colliders.Length; i++) colliders[i].enabled = false;

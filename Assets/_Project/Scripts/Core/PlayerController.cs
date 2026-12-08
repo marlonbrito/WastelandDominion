@@ -50,6 +50,17 @@ namespace WastelandDominion.Core
             }
 
             HandleBuildHotkeys();
+            UpdateEngineAudio();
+        }
+
+        /// <summary>
+        /// Drives the looping engine bed from what is actually moving. Kept here because
+        /// PlayerController already ticks every frame and owns the player's assets.
+        /// </summary>
+        void UpdateEngineAudio()
+        {
+            if (GameServices.Audio == null) return;
+            GameServices.Audio.UpdateEngineFromUnits();
         }
 
         void HandleBuildHotkeys()
@@ -88,7 +99,7 @@ namespace WastelandDominion.Core
             Selector selector = GameServices.Selector;
             if (selector == null || selector.SelectedBuilding == null)
             {
-                if (GameServices.Hud != null) GameServices.Hud.Toast("Selecione uma fábrica ou quartel primeiro");
+                if (GameServices.Hud != null) GameServices.Hud.ToastError("Selecione uma fábrica ou quartel primeiro");
                 return;
             }
 

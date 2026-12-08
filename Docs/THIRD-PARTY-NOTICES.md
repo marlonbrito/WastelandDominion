@@ -15,9 +15,12 @@ e onde encontrar o texto completo. Quando o aviso exige atribuição visível, e
 | Mono runtime | 6.x (bundled) | MIT | `MonoBleedingEdge/`, `mscorlib.dll` e afins |
 | Biblioteca padrão .NET (Mono BCL) | — | MIT / Microsoft Reference Source License | `System.*.dll`, `netstandard.dll` |
 | Textura do cursor e fontes | — | Sem asset externo | Fonte do sistema (`LegacyRuntime.ttf` ou "Segoe UI") |
+| ambientCG — Ground102, Rock061 | 1K → 512 px | CC0 1.0 | `Resources/Art/*.jpg` |
+| Kenney — Interface/Sci-Fi/Impact Sounds | — | CC0 1.0 | `Resources/Audio/**/*.ogg` |
 
-**Nenhum caractere, modelo, som, mapa ou logotipo de KKnD** é usado. Toda a arte do protótipo
-é gerada por código.
+**Nenhum caractere, modelo, som, mapa ou logotipo de KKnD** é usado. A base da arte é gerada
+por código; as texturas CC0 entram apenas como grão de superfície e os sons são efeitos
+genéricos de interface, impacto e ficção científica.
 
 ## Unity Companion License
 
@@ -64,12 +67,15 @@ Nenhum arquivo `.ttf`/`.otf` é versionado no repositório. O HUD usa a fonte em
 permite redistribuição embutida** — a fonte do sistema não é redistribuída neste projeto, mas
 também não está sob seu controle.
 
-## Assets CC0 previstos
+## Assets CC0 incluídos
 
-A tabela de fontes planejadas para a fase de arte (Quaternius, ambientCG, Poly Haven, Kenney,
-Poly Pizza) está em [CREDITS.md](../CREDITS.md). **Ao incluir qualquer um deles**, registre
-autor, URL e licença nesta tabela e no `CREDITS.md`; itens CC-BY exigem atribuição visível no
-jogo.
+Os assets **CC0 1.0** já embarcados estão listados em [CREDITS.md](../CREDITS.md), com autor,
+URL e arquivo de destino: texturas `ambientCG` (Ground102, Rock061) e sons `Kenney`
+(Interface, Sci-Fi, Impact). CC0 não exige atribuição, mas o registro é mantido por
+transparência.
+
+**Ao incluir novos assets**, registre autor, URL e licença nesta tabela e no `CREDITS.md`;
+itens CC-BY exigem atribuição visível no jogo.
 
 ## Como manter este arquivo
 

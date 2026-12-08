@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using WastelandDominion.Audio;
 using WastelandDominion.Buildings;
 using WastelandDominion.UI;
 using WastelandDominion.Units;
@@ -77,6 +78,7 @@ namespace WastelandDominion.Core
             }
 
             if (GameServices.Hud != null) GameServices.Hud.RefreshSelection();
+            if (SelectedUnits.Count > 0) Sfx.Select();
         }
 
         public void SelectBuilding(Building building)
@@ -85,6 +87,7 @@ namespace WastelandDominion.Core
             SelectedBuilding = building;
             if (building != null) building.SetSelected(true);
             if (GameServices.Hud != null) GameServices.Hud.RefreshSelection();
+            if (SelectedBuilding != null) Sfx.Select();
         }
 
         void Update()

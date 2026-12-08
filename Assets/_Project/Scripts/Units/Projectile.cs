@@ -1,4 +1,5 @@
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Core;
 using WastelandDominion.Fx;
 using WastelandDominion.MapGen;
@@ -103,6 +104,10 @@ namespace WastelandDominion.Units
 
         void Impact()
         {
+            // One impact sound for the shell itself; the per-victim damage loop below would
+            // otherwise fire a sound per entity caught in the blast.
+            Sfx.Explosion(transform.position, splashRadius > 0.5f ? splashRadius : 1.1f);
+
             if (splashRadius > 0.5f)
             {
                 ExplosionFx.Spawn(transform.position, splashRadius, color);

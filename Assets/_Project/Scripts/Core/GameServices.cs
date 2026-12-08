@@ -29,6 +29,8 @@ namespace WastelandDominion.Core
             return playerSide ? Economy : AiEconomy;
         }
 
+        public static WastelandDominion.Audio.AudioDirector Audio { get; set; }
+
         public static void Reset()
         {
             Config = null;
@@ -41,6 +43,7 @@ namespace WastelandDominion.Core
             Placer = null;
             Player = null;
             EnemyAI = null;
+            Audio = null;
             MatchOver = false;
         }
     }

@@ -56,6 +56,7 @@ namespace WastelandDominion.Core
         public const string HelpLine2 = "Clique = selecionar · Arraste = seleção em grupo · Duplo clique = mesmo tipo";
         public const string HelpLine3 = "Botão direito = mover/atacar · A + botão direito = atacar em movimento · H = base";
         public const string HelpLine4 = "Ctrl+1..9 = criar grupo · 1..9 = chamar grupo · F5 = reiniciar";
+        public const string HelpLine5 = "M = ligar/desligar som";
 
         // Factions
         public const string Remnants = "OS REMANESCENTES";

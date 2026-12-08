@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Core;
 using WastelandDominion.MapGen;
 
@@ -25,6 +26,7 @@ namespace WastelandDominion.EditorTools
             CheckOilPlacement();
             CheckEconomy();
             CheckNavigation();
+            CheckAudioAndArt();
 
             if (failures == 0) Debug.Log("[WD][TEST] TODOS OS CHECKS PASSARAM");
             else Debug.LogError("[WD][TEST] " + failures + " CHECK(S) FALHARAM");
@@ -202,6 +204,37 @@ namespace WastelandDominion.EditorTools
                 if (Mathf.Abs(d.x) < 3f && Mathf.Abs(d.z) < 20f) clear = false;
             }
             Check("Rota desviada não cruza o muro", foundAround && clear);
+        }
+
+        static void CheckAudioAndArt()
+        {
+            AudioBank.Clear();
+            int loaded = AudioBank.LoadAll();
+
+            Check("Clipes de áudio carregam", loaded >= 20, "clips=" + loaded);
+            Check("Nenhum clipe ausente", AudioBank.MissingClips.Count == 0,
+                AudioBank.MissingClips.Count > 0 ? string.Join(", ", AudioBank.MissingClips.ToArray()) : "0");
+
+            // Every gameplay cue must resolve to a concrete clip, not just exist in the table.
+            bool everyCueResolves = true;
+            string brokenCue = "";
+            foreach (AudioCue cue in System.Enum.GetValues(typeof(AudioCue)))
+            {
+                if (!AudioBank.IsLoaded(cue))
+                {
+                    everyCueResolves = false;
+                    brokenCue = cue.ToString();
+                    break;
+                }
+            }
+            Check("Todos os cues de jogo apontam para um clipe", everyCueResolves, brokenCue);
+
+            Check("Terra tem textura CC0", TextureLibrary.Ground != null);
+            Check("Rocha tem textura CC0", TextureLibrary.Rock != null);
+            Check("Textura do terreno é legível em runtime",
+                TextureLibrary.Ground != null && TextureLibrary.Ground.isReadable);
+
+            AudioBank.Clear();
         }
 
         static void CheckEconomy()

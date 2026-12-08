@@ -66,7 +66,9 @@ Esses componentes **não** são regidos por esta licença e mantêm seus própri
 A lista completa está em [Docs/THIRD-PARTY-NOTICES.md](Docs/THIRD-PARTY-NOTICES.md).
 
 Nenhum modelo, textura, som, personagem ou logotipo de *Krush, Kill 'n' Destroy* ou de outra
-franquia comercial é usado no projeto. A arte atual é 100% procedural.
+franquia comercial é usado no projeto. A base da arte é procedural; sobre ela entram texturas e
+efeitos sonoros **CC0**, registrados em [CREDITS.md](CREDITS.md) e
+[Docs/THIRD-PARTY-NOTICES.md](Docs/THIRD-PARTY-NOTICES.md).
 
 ## 6. Isenção de garantias
 

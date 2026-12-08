@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using WastelandDominion.AI;
+using WastelandDominion.Audio;
 using WastelandDominion.Buildings;
 using WastelandDominion.MapGen;
 using WastelandDominion.UI;
@@ -212,6 +213,10 @@ namespace WastelandDominion.Core
             PlayerController player = gameObject.AddComponent<PlayerController>();
             EnemyAI ai = gameObject.AddComponent<EnemyAI>();
             Hud hud = gameObject.AddComponent<Hud>();
+
+            // Audio must exist before the HUD is built: buttons bind their click sound on creation.
+            AudioDirector audio = AudioDirector.Create(transform);
+            GameServices.Audio = audio;
 
             GameObject playerEconomyObject = new GameObject("PlayerEconomy");
             playerEconomyObject.transform.SetParent(transform, false);

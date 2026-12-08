@@ -168,7 +168,7 @@ namespace WastelandDominion.Buildings
             if (Input.GetMouseButtonDown(0) && !PointerOverUi())
             {
                 if (valid) Place();
-                else if (GameServices.Hud != null) GameServices.Hud.Toast(reason);
+                else if (GameServices.Hud != null) GameServices.Hud.ToastError(reason);
             }
         }
 

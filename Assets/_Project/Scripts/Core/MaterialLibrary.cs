@@ -98,11 +98,24 @@ namespace WastelandDominion.Core
         public static Material Textured(Texture2D albedo, float smoothness = 0.1f)
         {
             Material material = new Material(LitShader);
-            material.name = "terrain";
+            material.name = albedo != null ? albedo.name : "textured";
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", albedo);
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+            return material;
+        }
+
+        /// <summary>
+        /// Albedo texture multiplied by a tint. _BaseColor still works without any extra
+        /// shader keyword, so no variant can be stripped from the build.
+        /// </summary>
+        public static Material Textured(Texture2D albedo, Color tint, float smoothness, float tiling)
+        {
+            Material material = Textured(albedo, smoothness);
+            material.name = (albedo != null ? albedo.name : "textured") + "_" + ColorUtility.ToHtmlStringRGB(tint);
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
+            if (material.HasProperty("_BaseMap")) material.SetTextureScale("_BaseMap", new Vector2(tiling, tiling));
             return material;
         }
 

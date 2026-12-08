@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Core;
 using WastelandDominion.Fx;
 using WastelandDominion.MapGen;
@@ -283,6 +284,7 @@ namespace WastelandDominion.Units
 
             ExplosionFx.Spawn(transform.position + Vector3.up * 1.1f, 3.2f, Palette.FactionEnergy(Faction));
             ExplosionFx.Spawn(transform.position + Vector3.up * 0.6f, 2.1f, new Color(1f, 0.6f, 0.2f));
+            Sfx.UnitDestroyed(transform.position);
 
             Collider[] colliders = GetComponentsInChildren<Collider>();
             for (int i = 0; i < colliders.Length; i++) colliders[i].enabled = false;

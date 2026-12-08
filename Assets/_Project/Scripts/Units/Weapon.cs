@@ -1,4 +1,5 @@
 using UnityEngine;
+using WastelandDominion.Audio;
 using WastelandDominion.Core;
 using WastelandDominion.Fx;
 
@@ -48,6 +49,10 @@ namespace WastelandDominion.Units
             nextFireTime = Time.time + Spec.cooldown;
 
             Vector3 origin = Muzzle != null ? Muzzle.position : (Owner != null ? Owner.transform.position + Vector3.up * Spec.muzzleHeight : Vector3.zero);
+
+            // Sound and projectile spawn from the same origin, so the report is never detached
+            // from what the player sees. Cooldown repeats are rate-limited inside the director.
+            Sfx.WeaponFired(Spec, Faction, origin);
 
             if (Spec.projectileSpeed <= 0.01f)
             {

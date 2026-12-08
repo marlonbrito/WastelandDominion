@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using WastelandDominion.Audio;
 using WastelandDominion.Buildings;
 using WastelandDominion.Core;
 using WastelandDominion.Units;
@@ -224,6 +225,13 @@ namespace WastelandDominion.UI
             toastTimer = 3.2f;
         }
 
+        /// <summary>Toast for a rejected action: same visual, plus a negative sound cue.</summary>
+        public void ToastError(string message)
+        {
+            Toast(message);
+            Sfx.Denied();
+        }
+
         public void FlashWarning()
         {
             warningTimer = 1.4f;
@@ -428,7 +436,7 @@ namespace WastelandDominion.UI
             if (selector.SelectedUnits.Count == 0)
             {
                 selectionTitle.text = Strings.NothingSelected;
-                selectionInfo.text = Strings.HelpLine1 + "\n" + Strings.HelpLine2 + "\n" + Strings.HelpLine3 + "\n" + Strings.HelpLine4;
+                selectionInfo.text = Strings.HelpLine1 + "\n" + Strings.HelpLine2 + "\n" + Strings.HelpLine3 + "\n" + Strings.HelpLine4 + "\n" + Strings.HelpLine5;
                 return;
             }
 
@@ -595,7 +603,11 @@ namespace WastelandDominion.UI
             colors.selectedColor = colors.normalColor;
             colors.disabledColor = new Color(0.14f, 0.13f, 0.12f, 0.6f);
             button.colors = colors;
-            button.onClick.AddListener(() => onClick());
+            button.onClick.AddListener(() =>
+            {
+                Sfx.Click();
+                onClick();
+            });
 
             Text text = Label(go.transform, label, 15, TextAnchor.MiddleCenter, Palette.UiText);
             RectTransform textRect = text.rectTransform;
