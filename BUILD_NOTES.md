@@ -1,18 +1,18 @@
-# WASTELAND DOMINION — Notas de build (Protótipo 0.2)
+# WASTELAND DOMINION — Notas de build (Protótipo 0.2.1)
 
 Build funcional para Windows x64, gerado a partir deste repositório.
 
 | Item | Valor |
 |---|---|
-| Versão | Protótipo 0.2 |
+| Versão | Protótipo 0.2.1 |
 | Engine | Unity **6000.3.30f1** (6.3 LTS) |
 | Pipeline | Universal Render Pipeline **17.3.0** |
 | Backend | Mono, build x86_64 |
 | Executável | `Builds/Win64/WastelandDominion.exe` |
-| Pacote | `Builds/WastelandDominion-Prototype-0.2.0-win64.zip` (36 MB, 173 arquivos) |
+| Pacote | `Builds/WastelandDominion-Prototype-0.2.1-win64.zip` (38.9 MB, 173 arquivos) |
 | Tamanho da pasta | ~93 MB (168 arquivos) |
 | Licença | Proprietária — [LICENSE.md](LICENSE.md) + [EULA.md](EULA.md) |
-| Gerado em | 2026-12-07 |
+| Gerado em | 2026-12-08 |
 
 ## Como executar
 
@@ -27,7 +27,7 @@ WastelandDominion.exe -seed 12345 -mapsize 140 -difficulty 1
 WastelandDominion.exe -unlimited -nofog
 ```
 
-## Checklist do Protótipo 0.2
+## Checklist do Protótipo 0.2.1
 
 | Requisito | Estado |
 |---|---|
@@ -45,6 +45,10 @@ WastelandDominion.exe -unlimited -nofog
 | Terreno procedural por seed + props + poços | ✅ |
 | IA inimiga (economia, expansão, exército, ondas) | ✅ |
 | HUD em português (recursos, seleção, fila, comandos) | ✅ |
+| **HUD 2.0: cartões com ícones procedurais, custos e atalhos** | ✅ |
+| **Tooltips com descrição, custo, tempo e estatísticas** | ✅ |
+| **Fila com barra de progresso por item e cancelamento** | ✅ |
+| **Painel de seleção com barra de vida e status** | ✅ |
 | Áudio (28 efeitos CC0, mudo com `M`) | ✅ |
 | Texturas CC0 de chão e rocha | ✅ |
 | Tela de vitória/derrota | ✅ |
@@ -68,7 +72,7 @@ WastelandDominion.exe -unlimited -nofog
 
 ### 2. Smoke test do executável final
 
-`WastelandDominion.exe -smoke` — **40 checagens, todas aprovadas**:
+`WastelandDominion.exe -smoke` — **43 checagens, todas aprovadas**:
 
 - câmera, mapa, HUD, serviços e exército inicial;
 - 254 props e 254 obstáculos registrados;
@@ -80,11 +84,13 @@ WastelandDominion.exe -unlimited -nofog
 - IA expandindo a base e produzindo unidades;
 - **A\* em partida real**: rota com desvio contornando um muro de células
   bloqueadas, destino alcançado com 0,2 m de erro;
-- **custo do pathfinding**: 0,09 ms em média, 0,11 ms no pior caso (40 rotas);
+- **custo do pathfinding**: 0,08 ms em média, 0,11 ms no pior caso (40 rotas);
 - **convergência de grupo**: 15 unidades para o mesmo ponto, nenhuma presa;
 - **estrutura bloqueia e libera o grid** ao ser construída/destruída;
-- **minimapa**: terreno pintado (366 cores distintas), clique move a câmera
+- **minimapa**: terreno pintado (369 cores distintas), clique move a câmera
   para o ponto clicado e o clique é consumido pela UI;
+- **HUD 2.0**: 7 cartões de construção na aba CONSTRUIR, fila com uma linha
+  ativa e tooltip abrindo/fechando;
 - frame renderizado (luma ~0,30) **sem shader rosa** (0,0%);
 - **áudio**: diretor presente, efeito de UI toca, pool de vozes criado e
   nenhum clipe ausente no build;
@@ -93,8 +99,9 @@ WastelandDominion.exe -unlimited -nofog
 - vitória ao destruir o QG inimigo e liberação do grid no local;
 - zero exceções em runtime.
 
-Screenshots de evidência: `Builds/smoke.png` (base do jogador) e
-`Builds/smoke-overview.png` (campo de batalha).
+Screenshots de evidência: `Builds/smoke.png` (HUD 2.0 com fila ativa),
+`Builds/smoke-produce.png` (aba PRODUZIR), `Builds/smoke-tooltip.png`
+(tooltip aberto) e `Builds/smoke-overview.png` (campo de batalha).
 
 ## Como reconstruir
 
@@ -132,7 +139,7 @@ runtime, com definições de unidades/construções em código e materiais URP
 cacheados. Isso mantém o repositório sem dados binários de cena e permite
 reconstruir qualquer mapa a partir de uma seed.
 
-## Limitações conhecidas da 0.2
+## Limitações conhecidas da 0.2.1
 
 - Áudio e arte são CC0 de apoio: 28 efeitos sonoros Kenney e texturas de grão
   ambientCG sobre a arte procedural. Ainda faltam modelos de veículos/prédios

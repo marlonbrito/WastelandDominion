@@ -521,6 +521,44 @@ namespace WastelandDominion.Core
                 if (home != null) rig.SnapTo(home.transform.position);
             }
 
+            // ---------------------------------------------------------- HUD 2.0
+            // The final screenshot shows a live queue with the build cards.
+            Hud hud = GameServices.Hud;
+            int expectedCards = GameServices.Config != null
+                ? GameDatabase.BuildingsOf(GameServices.Config.playerFaction, true).Count
+                : 0;
+
+            if (hud != null && factory != null)
+            {
+                string unitPrefix = GameServices.Config.playerFaction == FactionId.Remnants ? "rem_" : "asc_";
+                UnitDefinition showcase = GameDatabase.Unit(unitPrefix + "scout");
+                bool queuedShowcase = showcase != null && factory.Enqueue(showcase);
+
+                GameServices.Selector.SelectBuilding(factory);
+                yield return null;
+                yield return SaveShot(string.IsNullOrEmpty(screenshotPath) ? null : screenshotPath.Replace(".png", "-produce.png"));
+                hud.ShowBuildTab();
+                hud.ShowTooltip("Torre de Defesa", "Custos visiveis no cartao; detalhes completos no tooltip.");
+                yield return null;
+
+                Check("HUD lista cartoes de comando", hud.CommandCardCount == expectedCards && expectedCards >= 7,
+                    "cartoes=" + hud.CommandCardCount + " esperado=" + expectedCards);
+                Check("HUD lista a fila de producao", queuedShowcase && hud.QueueRowCount > 0,
+                    "pedido=" + queuedShowcase + " linhas=" + hud.QueueRowCount);
+                Check("HUD mostra tooltip ao passar o mouse", hud.TooltipVisible);
+
+                yield return SaveShot(string.IsNullOrEmpty(screenshotPath) ? null : screenshotPath.Replace(".png", "-tooltip.png"));
+
+                hud.HideTooltip();
+                yield return null;
+            }
+            else
+            {
+                Check("HUD lista cartoes de comando", false, "HUD ou fabrica ausente");
+                Check("HUD lista a fila de producao", false, "HUD ou fabrica ausente");
+                Check("HUD mostra tooltip ao passar o mouse", false, "HUD ausente");
+            }
+
             // ------------------------------------------------------ render
             yield return new WaitForSeconds(0.5f);
             yield return CheckRender();
@@ -621,6 +659,31 @@ namespace WastelandDominion.Core
             {
                 Debug.LogWarning("[WD][SMOKE] Falha ao salvar overview: " + e.Message);
             }
+            Destroy(shot);
+        }
+
+        /// <summary>Extra close-up shot used to inspect HUD states (produce tab, tooltip...).</summary>
+        IEnumerator SaveShot(string path)
+        {
+            if (string.IsNullOrEmpty(path)) yield break;
+
+            yield return new WaitForEndOfFrame();
+
+            Texture2D shot = null;
+            try { shot = ScreenCapture.CaptureScreenshotAsTexture(); }
+            catch (System.Exception e) { Debug.LogWarning("[WD][SMOKE] Captura indisponivel: " + e.Message); }
+            if (shot == null) yield break;
+
+            try
+            {
+                System.IO.File.WriteAllBytes(path, shot.EncodeToPNG());
+                Debug.Log("[WD][SMOKE] Captura salva em " + path);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[WD][SMOKE] Falha ao salvar captura: " + e.Message);
+            }
+
             Destroy(shot);
         }
 

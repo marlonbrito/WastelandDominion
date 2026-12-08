@@ -57,5 +57,6 @@ e rode `Tools\package.ps1` — o empacotador falha se os documentos legais não 
 ## Ferramentas
 
 - Unity 6.3 LTS (6000.3.30f1), Universal Render Pipeline — Unity Companion License.
-- Ícones de UI: nenhum importado; o HUD usa tipografia e formas primitivas.
+- Ícones de UI: nenhum importado; os pictogramas dos cartões de comando são desenhados por
+  código em `UiIcons.cs` (silhuetas 64x64 geradas em runtime).
 - Desenvolvimento assistido por IA, com revisão humana — ver [Docs/AI-POLICY.md](Docs/AI-POLICY.md).

@@ -105,10 +105,22 @@ namespace WastelandDominion.Fx
     public static class RingMesh
     {
         static Mesh cached;
+        static Mesh thinCached;
 
         public static Mesh Get()
         {
-            if (cached != null) return cached;
+            return Build(0.55f, ref cached, "Ring");
+        }
+
+        /// <summary>Thin outline used for large footprints (structures).</summary>
+        public static Mesh GetThin()
+        {
+            return Build(0.9f, ref thinCached, "ThinRing");
+        }
+
+        static Mesh Build(float innerRadius, ref Mesh cache, string name)
+        {
+            if (cache != null) return cache;
 
             const int segments = 48;
             List<Vector3> vertices = new List<Vector3>();
@@ -119,7 +131,7 @@ namespace WastelandDominion.Fx
                 float angle = (float)i / segments * Mathf.PI * 2f;
                 float cos = Mathf.Cos(angle);
                 float sin = Mathf.Sin(angle);
-                vertices.Add(new Vector3(cos * 0.55f, sin * 0.55f, 0f));
+                vertices.Add(new Vector3(cos * innerRadius, sin * innerRadius, 0f));
                 vertices.Add(new Vector3(cos, sin, 0f));
             }
 
@@ -131,12 +143,12 @@ namespace WastelandDominion.Fx
             }
 
             Mesh mesh = new Mesh();
-            mesh.name = "Ring";
+            mesh.name = name;
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
-            cached = mesh;
-            return cached;
+            cache = mesh;
+            return cache;
         }
     }
 }

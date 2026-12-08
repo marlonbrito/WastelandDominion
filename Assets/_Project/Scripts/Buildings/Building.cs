@@ -105,7 +105,7 @@ namespace WastelandDominion.Buildings
             Bar.SetFraction(1f);
             Bar.SetVisible(false);
 
-            Ring = SelectionRing.Attach(transform, Mathf.Max(2f, definition.footprint.x * 0.55f), Palette.UiGood);
+            Ring = SelectionRing.Attach(transform, Mathf.Max(2f, definition.footprint.x * 0.55f), Palette.UiGood, true);
             Ring.SetVisible(false);
 
             Vector3 offset = (Vector3.zero - transform.position);

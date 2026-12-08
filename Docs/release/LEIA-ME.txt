@@ -54,6 +54,14 @@ SUCATA    gerada passivamente; usada em veículos pesados e melhorias.
 ENERGIA   estruturas consomem; o QG fornece 40. Estação de Energia +60.
           Saldo negativo não bloqueia, mas fica vermelho na HUD.
 
+HUD
+---
+Canto inferior esquerdo: seleção (integridade, status e fila).
+Centro: fila de produção com barra de progresso e X para cancelar.
+Direita: cartões de comando com ícone, custo em petróleo/sucata,
+tempo e atalho de teclado. Passe o mouse sobre um cartão para ver a
+descrição completa. Custos ficam vermelhos quando falta recurso.
+
 OBJETIVO
 --------
 Destruir o QG inimigo. Se o seu QG cair, a partida termina em derrota.
@@ -75,7 +83,8 @@ Windows 10/11 64 bits, GPU compatível com DirectX 11/12,
 
 CRÉDITOS E LICENÇA
 ------------------
-Arte 100% procedural (primitivas e malhas geradas em código).
+Arte: geometria e veículos procedurais, texturas CC0 de chão/rocha e
+efeitos sonoros CC0 (Kenney). Detalhes em CREDITOS.md.
 Nenhum modelo, som, personagem ou logotipo de KKnD foi utilizado.
 
 Este é um protótipo em desenvolvimento. O uso é regido por dois

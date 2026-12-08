@@ -22,6 +22,34 @@ namespace WastelandDominion.Core
         public const string Production = "PRODUÇÃO";
         public const string QueueEmpty = "Fila vazia — selecione uma fábrica";
 
+        // HUD 2.0
+        public const string TabBuild = "CONSTRUIR";
+        public const string TabProduce = "PRODUZIR";
+        public const string Health = "Integridade";
+        public const string AverageHealth = "Integridade média";
+        public const string Operational = "Operacional";
+        public const string Constructing = "Construindo";
+        public const string QueueLabel = "Fila";
+        public const string RangeLabel = "Alcance";
+        public const string EnergyLabel = "Energia";
+        public const string EnergyUnit = "energia";
+        public const string ShortcutLabel = "Atalho";
+        public const string TimeLabel = "Tempo";
+        public const string RoleLabel = "Papel";
+        public const string OilUnit = "óleo";
+        public const string ScrapUnit = "suc";
+        public const string SecondsUnit = "s";
+        public const string ProduceHint = "Selecione uma fábrica ou quartel para produzir.";
+        public const string ReadyToProduce = "Pronto para produzir";
+        public const string EnemyPrefix = "INIMIGO";
+        public const string UnitCountSuffix = "unidade(s)";
+        public const string ProducesUnits = "Produz";
+        public const string ProducesUnitsSuffix = "tipo(s) de unidade";
+        public const string RoleScout = "Reconhecimento";
+        public const string RoleTank = "Blindado";
+        public const string RoleInfantry = "Infantaria";
+        public const string RoleArtillery = "Artilharia";
+
         // Actions
         public const string BuildTower = "Torre de Defesa  (T)";
         public const string BuildOilRig = "Plataforma de Petróleo  (O)";

@@ -52,7 +52,7 @@ Formato sugerido: `área: resumo no imperativo`
 ## Tags de entrega
 
 ```powershell
-git tag -a v0.2.0 -m "Fase 0.2 - pathfinding A* e minimapa"
+git tag -a v0.2.1 -m "Fase 0.2.1 - HUD 2.0: cartoes de comando, tooltips e fila"
 ```
 
 Uma tag por build entregue ao usuário. A mensagem deve dizer o que o build
@@ -71,11 +71,11 @@ powershell -ExecutionPolicy Bypass -File Tools\build.ps1 -Smoke -Shot Builds\smo
 powershell -ExecutionPolicy Bypass -File Tools\package.ps1
 
 # 3. valide o pacote em uma pasta limpa
-Expand-Archive Builds\WastelandDominion-Prototype-0.2.0-win64.zip -DestinationPath $env:TEMP\wd
+Expand-Archive Builds\WastelandDominion-Prototype-0.2.1-win64.zip -DestinationPath $env:TEMP\wd
 & "$env:TEMP\wd\WastelandDominion.exe" -smoke     # exit 0 = ok
 
 # 4. publique
-git tag -a v0.2.0 -m "Fase 0.2 - pathfinding A* e minimapa (31/31)"
+git tag -a v0.2.1 -m "Fase 0.2.1 - HUD 2.0 (43/43)"
 git push origin main --tags
 ```
 

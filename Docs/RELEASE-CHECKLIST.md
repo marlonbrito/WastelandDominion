@@ -26,7 +26,7 @@ Cada item tem o motivo e onde resolver. **Nenhum item é opcional** para distrib
 - [ ] `LEIA-ME.txt` no zip mostra a versão certa (o empacotador injeta `{VERSION}`).
 - [ ] Tag do Git anotada criada **no commit que gerou aquele binário**:
 
-      git tag -a v0.2.0 -m "Fase 0.2 - pathfinding A* e minimapa (31/31)"
+      git tag -a v0.2.1 -m "Fase 0.2.1 - HUD 2.0 (43/43)"
 
 ## 3. Verificação automática
 
@@ -43,7 +43,7 @@ Cada item tem o motivo e onde resolver. **Nenhum item é opcional** para distrib
 - [ ] Zip **não** contém `.pdb` nem arquivos de símbolo.
 - [ ] Hash confere:
 
-      Get-FileHash Builds\WastelandDominion-Prototype-0.2.0-win64.zip -Algorithm SHA256
+      Get-FileHash Builds\WastelandDominion-Prototype-0.2.1-win64.zip -Algorithm SHA256
 
 - [ ] Extraído em pasta limpa, `WastelandDominion.exe -smoke` retorna **exit 0**.
       (Passar na pasta de build não basta: o zip pode ter perdido um arquivo.)

@@ -27,7 +27,7 @@ namespace WastelandDominion.Core
             {
                 AttackMoveArmed = true;
                 armTime = Time.time;
-                if (GameServices.Hud != null) GameServices.Hud.Toast("Atacar em movimento â€” clique com o botÃ£o direito no destino");
+                if (GameServices.Hud != null) GameServices.Hud.Toast("Atacar em movimento — clique com o botão direito no destino");
             }
 
             if (AttackMoveArmed && Time.time - armTime > 6f) AttackMoveArmed = false;
@@ -105,7 +105,7 @@ namespace WastelandDominion.Core
                 destination = GameServices.Map != null ? GameServices.Map.Snap(destination) : destination;
                 units[i].MoveOrder(destination);
             }
-            if (GameServices.Hud != null) GameServices.Hud.Toast("Mover â€” " + units.Count + " unidade(s)");
+            if (GameServices.Hud != null) GameServices.Hud.Toast("Mover — " + units.Count + " unidade(s)");
         }
 
         public void IssueAttackMove(List<Unit> units, Vector3 point)

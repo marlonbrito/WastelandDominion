@@ -1,15 +1,16 @@
 # WASTELAND DOMINION
-### The Last Resource War — Protótipo 0.2
+### The Last Resource War — Protótipo 0.2.1
 
 RTS pós-apocalíptico 3D para Windows, feito em Unity 6.3 LTS (URP). Duas facções originais,
 guerra por petróleo, construção de base, veículos, torres, mapa procedural por seed, IA hostil,
-pathfinding A\* e minimapa interativo.
+pathfinding A\* e minimapa interativo. O HUD 2.0 traz cartões de comando com custos visíveis,
+tooltips e fila de produção com progresso.
 
 ![Base do jogador](Docs/screenshots/base.png)
 
 ![Campo de batalha](Docs/screenshots/mapa.png)
 
-> Este repositório contém o **Protótipo 0.2 jogável**. Multiplayer, launcher e instalador
+> Este repositório contém o **Protótipo 0.2.1 jogável**. Multiplayer, launcher e instalador
 > entram nas próximas fases.
 
 ---
@@ -170,7 +171,7 @@ Para remover o link depois: `Remove-Item` na pasta em `C:` (apaga só o atalho).
 
 ## Roadmap
 
-- **0.2** — A* / NavMesh ✅, minimapa ✅, áudio, arte CC0, HUD 2.0, balanceamento.
+- **0.2** — A* / NavMesh ✅, minimapa ✅, áudio ✅, arte CC0 ✅, HUD 2.0 ✅, balanceamento (em ajuste).
 - **0.3** — menu principal, progressão com sucata, mais mapas/unidades, ScriptableObjects.
 - **0.4** — Netcode for GameObjects + Relay/Lobby, 2v2 / 1v1 / FFA, launcher e instalador.
 
