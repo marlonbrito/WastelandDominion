@@ -52,11 +52,14 @@ namespace WastelandDominion.Core
         public const string Restart = "Pressione F5 para reiniciar";
 
         // Help
-        public const string HelpLine1 = "WASD move · Borda da tela move · Roda = zoom · Botão do meio = girar";
-        public const string HelpLine2 = "Clique = selecionar · Arraste = seleção em grupo · Duplo clique = mesmo tipo";
-        public const string HelpLine3 = "Botão direito = mover/atacar · A + botão direito = atacar em movimento · H = base";
-        public const string HelpLine4 = "Ctrl+1..9 = criar grupo · 1..9 = chamar grupo · F5 = reiniciar";
-        public const string HelpLine5 = "M = ligar/desligar som";
+        // Kept short on purpose: the selection panel is 402 px wide and ~112 px tall, so a
+        // line that wraps pushes the ones below it out of view (this happened with the mute
+        // hint). One line each, five lines total, fits without clipping.
+        public const string HelpLine1 = "WASD move · borda move · roda zoom · meio gira";
+        public const string HelpLine2 = "Clique seleciona · arraste = grupo · duplo = tipo";
+        public const string HelpLine3 = "Dir. move/ataca · A+dir = atacar movendo";
+        public const string HelpLine4 = "Ctrl+1..9 = grupo · 1..9 = chamar · F5 reinicia";
+        public const string HelpLine5 = "H = base · M = ligar/desligar som";
 
         // Factions
         public const string Remnants = "OS REMANESCENTES";
